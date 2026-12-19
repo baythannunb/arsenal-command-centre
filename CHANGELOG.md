@@ -2,6 +2,10 @@
 
 Numbering: v1 is the first deployment, then 1.2, 1.3, 1.4... A change the owner calls "major" starts the next whole number.
 
+## v1.5
+- Scheduled posting: approve once, the server posts at the planned time (checked every 5 minutes, never more than 90 minutes late, max 8 posts per day)
+- Research read of followed accounts' recent posts (one call), stored privately for format ideas
+
 ## v1.4
 - Fixtures tab: Arsenal's 38 Premier League fixtures for 2026/27 stored with source and fetch date. Kick-offs left blank until announced. No results or stats yet.
 
