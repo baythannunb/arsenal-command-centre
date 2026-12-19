@@ -5,6 +5,7 @@ import { supabase } from './supabase'
 import Dashboard from './pages/Dashboard'
 import Planner from './pages/Planner'
 import Settings from './pages/Settings'
+import Money from './pages/Money'
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -82,6 +83,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/planner" element={<Planner />} />
+        <Route path="/money" element={<Money />} />
         <Route path="/settings" element={<Settings email={session.user.email ?? ''} />} />
         <Route path="*" element={<Dashboard />} />
       </Routes>
@@ -89,6 +91,7 @@ export default function App() {
       <nav className="bottom">
         <NavLink to="/" end>Overview</NavLink>
         <NavLink to="/planner">Planner</NavLink>
+        <NavLink to="/money">Money</NavLink>
         <NavLink to="/settings">Settings</NavLink>
       </nav>
     </div>

@@ -71,6 +71,8 @@ export default function Dashboard() {
   const [handle, setHandle] = useState('OdegHaardAFC')
   const [f, setF] = useState(''); const [g, setG] = useState(''); const [p, setP] = useState('')
   const [err, setErr] = useState('')
+  const [syncMsg, setSyncMsg] = useState('')
+  const [syncing, setSyncing] = useState(false)
 
   const load = useCallback(async () => {
     const a = await supabase.from('connected_accounts').select('id,handle,tracking_started_at').limit(1).maybeSingle()
@@ -88,6 +90,18 @@ export default function Dashboard() {
     e.preventDefault(); setErr('')
     const { error } = await supabase.from('connected_accounts').insert({ handle: handle.replace('@', '').trim(), tracking_started_at: new Date().toISOString() })
     if (error) setErr(error.message); else load()
+  }
+
+  async function sync(force: boolean) {
+    setSyncing(true); setSyncMsg('')
+    const { data, error } = await supabase.functions.invoke('x-sync', { body: { force } })
+    if (error) {
+      let detail = error.message
+      try { const j = await (error as { context?: Response }).context?.json(); detail = j?.error ? `${j.error}${j.missing ? ' (' + j.missing + ')' : ''}` : detail } catch { /* keep message */ }
+      setSyncMsg(detail)
+    } else if (data?.skipped) setSyncMsg('Already synced in the last 3 hours, so no new X calls were made.')
+    else setSyncMsg(`Synced. ${data?.posts_synced ?? 0} posts updated.${data?.impressions_available ? '' : ' Impressions were not returned by X.'}`)
+    setSyncing(false); load()
   }
 
   async function addSnap(e: React.FormEvent) {
@@ -134,6 +148,15 @@ export default function Dashboard() {
     <>
       <h1>@{account.handle}</h1>
       <div className="muted">Tracking began {tracking}. Nothing earlier is shown.</div>
+
+      <div className="card plain stack" style={{ marginTop: 10 }}>
+        <div className="row">
+          <button className="primary" disabled={syncing} onClick={() => sync(false)}>{syncing ? 'Syncing…' : 'Sync from X'}</button>
+          <button disabled={syncing} onClick={() => sync(true)}>Force refresh</button>
+        </div>
+        <div className="muted">Read-only. Never posts or interacts. Skips if synced within 3 hours to save credit.</div>
+        {syncMsg && <div className={syncMsg.startsWith('Synced') || syncMsg.startsWith('Already') ? 'muted' : 'error'}>{syncMsg}</div>}
+      </div>
 
       <h2>Period</h2>
       <div className="chips">
