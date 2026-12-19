@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../supabase'
+import { APP_VERSION } from '../version'
 
 export default function Settings({ email }: { email: string }) {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
@@ -24,7 +25,7 @@ export default function Settings({ email }: { email: string }) {
         <button onClick={() => supabase.auth.signOut()}>Sign out</button>
       </div>
       <h2>Version</h2>
-      <div className="muted">Phase 2 foundation. X connection, post analytics and AI insights come in later phases.</div>
+      <div className="muted">Version {APP_VERSION}. Post analytics, reply tracking and insights come in later versions.</div>
     </>
   )
 }

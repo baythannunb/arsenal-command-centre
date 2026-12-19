@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard'
 import Planner from './pages/Planner'
 import Settings from './pages/Settings'
 import Money from './pages/Money'
+import { APP_VERSION } from './version'
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -87,7 +88,7 @@ export default function App() {
         <Route path="/settings" element={<Settings email={session.user.email ?? ''} />} />
         <Route path="*" element={<Dashboard />} />
       </Routes>
-      <div className="footer-note">Unofficial fan tool. Not affiliated with or endorsed by Arsenal FC.</div>
+      <div className="footer-note">Unofficial fan tool. Not affiliated with or endorsed by Arsenal FC. v{APP_VERSION}</div>
       <nav className="bottom">
         <NavLink to="/" end>Overview</NavLink>
         <NavLink to="/planner">Planner</NavLink>
