@@ -2,6 +2,9 @@
 
 Numbering: v1 is the first deployment, then 1.2, 1.3, 1.4... A change the owner calls "major" starts the next whole number.
 
+## v1.7
+- Bottom tabs redesigned as proper buttons: two rows of three, bordered, larger tap targets, active one in red
+
 ## v1.6
 - Approvals grouped by day. One tap approves and schedules a whole day's waiting posts (with a full preview first); individual Yes/No on each post still works
 
