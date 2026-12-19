@@ -2,6 +2,9 @@
 
 Numbering: v1 is the first deployment, then 1.2, 1.3, 1.4... A change the owner calls "major" starts the next whole number.
 
+## v1.6
+- Approvals grouped by day. One tap approves and schedules a whole day's waiting posts (with a full preview first); individual Yes/No on each post still works
+
 ## v1.5
 - Scheduled posting: approve once, the server posts at the planned time (checked every 5 minutes, never more than 90 minutes late, max 8 posts per day)
 - Research read of followed accounts' recent posts (one call), stored privately for format ideas

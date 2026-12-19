@@ -10,6 +10,7 @@ export default function Approvals() {
   const [items, setItems] = useState<Draft[]>([])
   const [cats, setCats] = useState<Cat[]>([])
   const [busy, setBusy] = useState('')
+  const [dayMsg, setDayMsg] = useState('')
   const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
 
   const load = useCallback(async () => {
@@ -51,6 +52,26 @@ export default function Approvals() {
     setBusy(''); load()
   }
 
+  // One tap for a whole day: approves and schedules every waiting post in that day that has a future planned time.
+  async function approveDay(label: string, list: Draft[]) {
+    const ready = list.filter((d) => d.status === 'pending_approval' && d.planned_for && new Date(d.planned_for).getTime() > Date.now())
+    if (ready.length === 0) return
+    const preview = ready.map((d, i) => `${i + 1}. ${new Date(d.planned_for!).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}  ${d.text}`).join('\n\n')
+    if (!confirm(`Approve and schedule these ${ready.length} posts for ${label}?\n\n${preview}`)) return
+    setBusy('day:' + label); setMsg(null)
+    let ok = 0; const bad: string[] = []
+    for (const d of ready) {
+      try {
+        await record(d, 'approved')
+        const u = await supabase.from('content_drafts').update({ status: 'scheduled' }).eq('id', d.id)
+        if (u.error) throw new Error(u.error.message)
+        ok++
+      } catch (e: any) { bad.push(String(e.message ?? e)) }
+    }
+    setDayMsg(`${ok} scheduled${bad.length ? `, ${bad.length} failed: ${bad[0]}` : ''}.`)
+    setBusy(''); load()
+  }
+
   async function unschedule(d: Draft) {
     setBusy(d.id)
     await supabase.from('content_drafts').update({ status: 'pending_approval' }).eq('id', d.id)
@@ -76,36 +97,56 @@ export default function Approvals() {
     setBusy(''); load()
   }
 
+  const dayOf = (d: Draft) => d.planned_for
+    ? new Date(d.planned_for).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })
+    : 'No planned time'
+  const groups = Object.entries(items.reduce<Record<string, Draft[]>>((acc, d) => { (acc[dayOf(d)] ||= []).push(d); return acc }, {}))
+    .map(([k, v]) => [k, v.sort((a, b) => (a.planned_for ?? '').localeCompare(b.planned_for ?? ''))] as [string, Draft[]])
+    .sort((a, b) => (a[1][0].planned_for ?? '9').localeCompare(b[1][0].planned_for ?? '9'))
   const catName = (id: string | null) => cats.find((c) => c.id === id)?.name
   return (
     <>
       <h1>Approvals</h1>
       <div className="muted">Only posts you approve here can be posted. Scheduled posts go out within about 5 minutes of their planned time, and never more than 90 minutes late. Yes records your approval. The server will not post anything that is not approved, or that was edited after you approved it.</div>
+      {dayMsg && <div className="muted" style={{ marginTop: 10 }}>{dayMsg}</div>}
       {items.length === 0 && <div className="card plain" style={{ marginTop: 12 }}>Nothing waiting for your decision.</div>}
-      {items.map((d) => (
-        <div className="card stack" key={d.id} style={{ marginTop: 12 }}>
-          <div className="row">
-            <span className={`pill ${d.status}`}>{d.status === 'approved' ? 'approved, not posted' : d.status === 'scheduled' ? (late(d) ? 'missed, not posted' : 'scheduled') : 'needs your decision'}</span>
-            <span className="pill">{d.post_type}</span>
-            {catName(d.category_id) && <span className="pill">{catName(d.category_id)}</span>}
-          </div>
-          <div style={{ whiteSpace: 'pre-wrap', fontSize: 17, lineHeight: 1.4 }}>{d.text}</div>
-          <div className="muted">{d.text.length}/280 characters</div>
-          {d.reply_to_url && <div className="muted">Re: {d.reply_to_url}</div>}
-          {d.planned_for && <div className="muted">Planned for {new Date(d.planned_for).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</div>}
-          {d.notes && <div className="muted">Note: {d.notes}</div>}
-          <div className="row">
-            {d.status !== 'scheduled' && d.planned_for && new Date(d.planned_for).getTime() > Date.now() && (
-              <button className="primary" disabled={busy === d.id} onClick={() => schedule(d)}>Yes, post at planned time</button>
+      {groups.map(([label, list]) => {
+        const readyCount = list.filter((d) => d.status === 'pending_approval' && d.planned_for && new Date(d.planned_for).getTime() > Date.now()).length
+        return (
+          <div key={label}>
+            <h2>{label}</h2>
+            {readyCount > 0 && (
+              <button className="primary" disabled={busy === 'day:' + label} onClick={() => approveDay(label, list)}>
+                Approve whole day ({readyCount} {readyCount === 1 ? 'post' : 'posts'}) and schedule
+              </button>
             )}
-            <button className={d.status === 'scheduled' || d.planned_for ? '' : 'primary'} disabled={busy === d.id} onClick={() => yes(d, true)}>Yes, post now</button>
-            {d.status === 'pending_approval' && <button disabled={busy === d.id} onClick={() => yes(d, false)}>Yes, post later</button>}
-            {d.status === 'scheduled' && <button disabled={busy === d.id} onClick={() => unschedule(d)}>Cancel schedule</button>}
-            {d.status !== 'scheduled' && <button disabled={busy === d.id} onClick={() => no(d)}>No</button>}
+            {list.map((d) => (
+              <div className="card stack" key={d.id} style={{ marginTop: 12 }}>
+                <div className="row">
+                  <span className={`pill ${d.status}`}>{d.status === 'approved' ? 'approved, not posted' : d.status === 'scheduled' ? (late(d) ? 'missed, not posted' : 'scheduled') : 'needs your decision'}</span>
+                  <span className="pill">{d.post_type}</span>
+                  {catName(d.category_id) && <span className="pill">{catName(d.category_id)}</span>}
+                </div>
+                <div style={{ whiteSpace: 'pre-wrap', fontSize: 17, lineHeight: 1.4 }}>{d.text}</div>
+                <div className="muted">{d.text.length}/280 characters</div>
+                {d.reply_to_url && <div className="muted">Re: {d.reply_to_url}</div>}
+                {d.planned_for && <div className="muted">Planned for {new Date(d.planned_for).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</div>}
+                {d.notes && <div className="muted">Note: {d.notes}</div>}
+                <div className="row">
+                  {d.status !== 'scheduled' && d.planned_for && new Date(d.planned_for).getTime() > Date.now() && (
+                    <button className="primary" disabled={busy === d.id} onClick={() => schedule(d)}>Yes, post at planned time</button>
+                  )}
+                  <button className={d.status === 'scheduled' || d.planned_for ? '' : 'primary'} disabled={busy === d.id} onClick={() => yes(d, true)}>Yes, post now</button>
+                  {d.status === 'pending_approval' && <button disabled={busy === d.id} onClick={() => yes(d, false)}>Yes, post later</button>}
+                  {d.status === 'scheduled' && <button disabled={busy === d.id} onClick={() => unschedule(d)}>Cancel schedule</button>}
+                  {d.status !== 'scheduled' && <button disabled={busy === d.id} onClick={() => no(d)}>No</button>}
+                </div>
+                {msg?.id === d.id && <div className={msg.ok ? 'muted' : 'error'}>{msg.text}</div>}
+              </div>
+            ))}
           </div>
-          {msg?.id === d.id && <div className={msg.ok ? 'muted' : 'error'}>{msg.text}</div>}
-        </div>
-      ))}
+        )
+      })}
     </>
   )
 }
