@@ -10,13 +10,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon-180.png'],
+      includeAssets: ['icon-180.png', 'logo-64.png'],
       manifest: {
         name: 'Arsenal Account Command Centre',
         short_name: 'Command Centre',
         description: 'Fan account analytics and content planning. Unofficial, not affiliated with Arsenal FC.',
-        theme_color: '#121214',
-        background_color: '#121214',
+        theme_color: '#0a0a0b',
+        background_color: '#0a0a0b',
         display: 'standalone',
         start_url: base,
         scope: base,

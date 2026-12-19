@@ -31,7 +31,7 @@ function Login() {
   return (
     <div className="center">
       <form className="card login stack" onSubmit={submit}>
-        <div className="brand">Arsenal <b>Command Centre</b></div>
+        <div className="brand"><img src={`${import.meta.env.BASE_URL}logo-64.png`} alt="" />Arsenal <b>Command Centre</b></div>
         <h1>{mode === 'in' ? 'Sign in' : 'Create your account'}</h1>
         <input type="email" placeholder="Email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input type="password" placeholder="Password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
@@ -79,7 +79,7 @@ export default function App() {
   return (
     <div className="shell">
       <header className="top">
-        <div className="brand">Arsenal <b>Command Centre</b></div>
+        <div className="brand"><img src={`${import.meta.env.BASE_URL}logo-64.png`} alt="" />Arsenal <b>Command Centre</b></div>
       </header>
       <Routes>
         <Route path="/" element={<Dashboard />} />

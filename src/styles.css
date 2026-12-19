@@ -1,11 +1,13 @@
 :root {
   --red: #ef0107;
-  --bg: #121214;
-  --card: #1c1c20;
-  --card2: #25252b;
+  --gold: #c9a24a;
+  --navy: #0b1f5c;
+  --bg: #0a0a0b;
+  --card: #17171a;
+  --card2: #212126;
   --text: #f4f4f5;
   --muted: #9a9aa3;
-  --line: #2e2e35;
+  --line: #2b2b31;
   --good: #3ecf8e;
   --bad: #ff6b6b;
 }
@@ -29,6 +31,9 @@ body {
 header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .brand { font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 13px; }
 .brand b { color: var(--red); }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+header.top { border-bottom: 1px solid var(--gold); padding-bottom: 10px; }
 h1 { font-size: 22px; margin: 4px 0 12px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 22px 0 8px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; border-top: 3px solid var(--red); }
