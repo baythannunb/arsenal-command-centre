@@ -2,6 +2,10 @@
 
 Numbering: v1 is the first deployment, then 1.2, 1.3, 1.4... A change the owner calls "major" starts the next whole number.
 
+## v1.3
+- Approvals tab: read each waiting post, then Yes (post now), Yes (post later) or No
+- x-post function: posts only an approved draft whose text matches the approval, once, owner only
+
 ## v1.2
 - Branding: Home Screen icon and header logo from the owner's own image; black, red and gold theme
 - X sync moved to OAuth 2.0 (new X apps no longer support OAuth 1.0a); rotating refresh token kept in a private table

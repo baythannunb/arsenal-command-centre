@@ -1,3 +1,3 @@
 // App version. v1 is the first deployment. Next releases: 1.2, 1.3, 1.4...
 // A change the owner calls "major" starts the next whole number.
-export const APP_VERSION = '1.2'
+export const APP_VERSION = '1.3'
