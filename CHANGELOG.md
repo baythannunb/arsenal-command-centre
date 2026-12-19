@@ -2,6 +2,9 @@
 
 Numbering: v1 is the first deployment, then 1.2, 1.3, 1.4... A change the owner calls "major" starts the next whole number.
 
+## v1.8
+- Settings: Check for updates, one-tap Update, and Force a fresh reload (clears this phone's saved copy of the app, keeps your data)
+
 ## v1.7
 - Bottom tabs redesigned as proper buttons: two rows of three, bordered, larger tap targets, active one in red
 
