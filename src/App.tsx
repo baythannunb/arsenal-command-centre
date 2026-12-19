@@ -5,6 +5,7 @@ import { supabase } from './supabase'
 import Dashboard from './pages/Dashboard'
 import Planner from './pages/Planner'
 import Approvals from './pages/Approvals'
+import Fixtures from './pages/Fixtures'
 import Settings from './pages/Settings'
 import Money from './pages/Money'
 import { APP_VERSION } from './version'
@@ -86,6 +87,7 @@ export default function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/approvals" element={<Approvals />} />
+        <Route path="/fixtures" element={<Fixtures />} />
         <Route path="/money" element={<Money />} />
         <Route path="/settings" element={<Settings email={session.user.email ?? ''} />} />
         <Route path="*" element={<Dashboard />} />
@@ -95,6 +97,7 @@ export default function App() {
         <NavLink to="/" end>Overview</NavLink>
         <NavLink to="/planner">Planner</NavLink>
         <NavLink to="/approvals">Approvals</NavLink>
+        <NavLink to="/fixtures">Fixtures</NavLink>
         <NavLink to="/money">Money</NavLink>
         <NavLink to="/settings">Settings</NavLink>
       </nav>

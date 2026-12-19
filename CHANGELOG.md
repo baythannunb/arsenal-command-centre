@@ -2,6 +2,9 @@
 
 Numbering: v1 is the first deployment, then 1.2, 1.3, 1.4... A change the owner calls "major" starts the next whole number.
 
+## v1.4
+- Fixtures tab: Arsenal's 38 Premier League fixtures for 2026/27 stored with source and fetch date. Kick-offs left blank until announced. No results or stats yet.
+
 ## v1.3
 - Approvals tab: read each waiting post, then Yes (post now), Yes (post later) or No
 - x-post function: posts only an approved draft whose text matches the approval, once, owner only
