@@ -1,0 +1,6 @@
+-- Applied to project lhaqgzoevniinaxkklcz as migration "core_schema_rls_approval".
+-- Tables: app_owner, connected_accounts, account_snapshots, content_categories, posts, post_metrics,
+-- content_drafts, approval_records, published_actions, monitored_accounts, application_settings.
+-- Functions: is_owner(), claim_ownership(), approval_snapshot(), enforce_draft_approval().
+-- All tables have RLS (owner only); approval_records are insert/select only (immutable).
+-- Full source: see Supabase dashboard > Database > Migrations (this file is a pointer; export with `supabase db pull`).
