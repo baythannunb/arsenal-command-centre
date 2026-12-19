@@ -21,7 +21,7 @@ Separate from the Engineers Toolkit: own repo, own Supabase project.
 4. In Supabase Auth settings, set the Site URL to the hosted address and turn off public sign-ups once your owner account exists.
 
 ## Deploy (GitHub Pages)
-Repo Settings > Pages > Source: GitHub Actions. Repo Settings > Secrets and variables > Actions > Variables: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Push to `main`.
+Repo Settings > Pages > Source: GitHub Actions. The workflow carries the public Supabase URL and publishable key (safe by design). Push to `main`.
 
 ## Roadmap
 Phase 3 X connection (server-side, Edge Functions) - Phase 4 analytics - Phase 5 publishing after approval - Phase 6 AI insights - Phase 7 monetisation.
