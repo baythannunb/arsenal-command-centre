@@ -192,13 +192,14 @@ h1{font-size:30px}
 .pvmedia{margin-top:8px}.pvmedia img,.pvmedia video{max-width:100%;max-height:260px;border:1px solid var(--line);display:block}
 textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit}
 input[type=file]{width:100%;color:var(--mute)}
+.dest{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.dest li{padding:5px 0 5px 22px;position:relative}.dest li:before{content:"\2713";position:absolute;left:0;color:var(--good)}.dest li.off{color:var(--mute)}.dest li.off:before{content:"\2013";color:var(--mute)}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag">Admin</span></div></header>
 <main class="view" id="app"></main>
 <script>
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -531,10 +532,10 @@ const dueSession = () => POSTS.filter(p => p.kind === "session" && !p.wa_sent &&
 function postText(p) { return (p.body || "").trim(); }
 async function shareWhatsApp(p, file) {
   const text = postText(p);
+  try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
   try {
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return "shared"; }
   } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
-  try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
   return file ? "text" : "shared";
 }
@@ -568,8 +569,8 @@ function viewPost() {
     if (!kind) {
       rc(fl, h("p", { class: "hint", text: "What kind of post is it?" }),
         h("div", { class: "tiles" },
-          h("button", { class: "tile", type: "button" }, h("b", { text: "Session update" }), h("span", { text: "Goes on the app, then opens WhatsApp so you can send it to the group." })),
-          h("button", { class: "tile", type: "button" }, h("b", { text: "General post" }), h("span", { text: "Saved here for Instagram and Facebook. Not connected yet." }))));
+          h("button", { class: "tile", type: "button" }, h("b", { text: "Session update" }), h("span", { text: "Updates the app's Home screen, copies your text and opens WhatsApp. Will also post to Facebook and Instagram once they are connected." })),
+          h("button", { class: "tile", type: "button" }, h("b", { text: "General post" }), h("span", { text: "For Facebook and Instagram only, not the app or WhatsApp. Saved for now until they are connected." }))));
       const t = $$(".tile", root); t[0].addEventListener("click", () => { kind = "session"; draw(); }); t[1].addEventListener("click", () => { kind = "general"; draw(); });
       return;
     }
@@ -613,6 +614,10 @@ function viewPost() {
     });
     rc(fl,
       h("div", { class: "card" }, h("h2", { text: kind === "session" ? "Session update" : "General post" }),
+        h("div", { class: "fld" }, h("label", { text: "This will go to" }), h("ul", { class: "dest" },
+          h("li", { class: "on", text: kind === "session" ? "The app (Home screen update)" : "Saved only" }),
+          kind === "session" ? h("li", { class: "on", text: "WhatsApp (copies your text, then opens WhatsApp)" }) : null,
+          h("li", { class: "off", text: "Facebook (not connected yet)" }), h("li", { class: "off", text: "Instagram (not connected yet)" }))),
         h("div", { class: "fld" }, h("label", { for: "pbody", text: "Your message" }), body),
         h("div", { class: "fld" }, h("label", { for: "pfile", text: "Picture or video (optional)" }), pick, prev,
           h("p", { class: "hint", text: "Only the latest one is kept, so each new post replaces the last one's file. Videos up to 50 MB." })),
@@ -629,10 +634,10 @@ function viewPost() {
     if (post.kind === "general") { out.textContent = scheduled ? "Saved. It's set for " + fmtDate(post.publish_at) + "." : "Saved. Instagram and Facebook aren't connected yet, so nothing has been sent out."; }
     else if (scheduled) { out.textContent = "Scheduled for " + fmtDate(post.publish_at) + ". It will appear in the app then. When it's due, a Send to WhatsApp button will show on the main screen."; }
     else {
-      out.textContent = "Posted to the app. Opening WhatsApp…";
+      out.textContent = "Posted to the app. Text copied. Opening WhatsApp…";
       const r = await shareWhatsApp(post, shareFile).catch(() => "failed");
-      if (r === "shared" || r === "text") { await markSent(post.id); out.textContent = r === "text" ? "Posted to the app. WhatsApp can't take the picture from here, so only the text was sent over. Add the picture in WhatsApp if you want it." : "Posted to the app and sent to WhatsApp."; }
-      else out.textContent = "Posted to the app. Tap below to send it to WhatsApp.";
+      if (r === "shared" || r === "text") { await markSent(post.id); out.textContent = r === "text" ? "Posted to the app. WhatsApp can't take the picture from here, so only the text was sent over. Add the picture in WhatsApp if you want it." : "Posted to the app. Text copied and WhatsApp opened. Facebook and Instagram aren't connected yet, so nothing went there."; }
+      else out.textContent = "Posted to the app. Your text is copied. Tap below to open WhatsApp.";
       if (r !== "shared" && r !== "text") actions.append(btn("Send to WhatsApp", async () => { const r2 = await shareWhatsApp(post, shareFile); if (r2 !== "cancelled") { await markSent(post.id); out.textContent = "Sent to WhatsApp."; } }, "primary"));
     }
     actions.append(h("a", { class: "btn", href: "#home", text: "Done" }), btn("Another post", () => { kind = null; file = null; busy = false; draw(); }));
