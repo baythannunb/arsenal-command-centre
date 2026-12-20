@@ -188,13 +188,17 @@ h1{font-size:30px}
 .pvframe{flex:1;min-height:0;display:flex;justify-content:center;padding:8px 10px 10px}
 .pvframe iframe{width:100%;max-width:430px;height:100%;border:1px solid var(--line);background:#110f21}
 .lock{overflow:hidden}
+
+.pvmedia{margin-top:8px}.pvmedia img,.pvmedia video{max-width:100%;max-height:260px;border:1px solid var(--line);display:block}
+textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit}
+input[type=file]{width:100%;color:var(--mute)}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag">Admin</span></div></header>
 <main class="view" id="app"></main>
 <script>
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -264,10 +268,11 @@ function handleAuthHash() {
 }
 
 /* ---------- data ---------- */
-let ME = null, PUB = {}, DRAFT = {}, WORK = {}, PUBVER = 0, flash = null;
+let ME = null, PUB = {}, DRAFT = {}, WORK = {}, PUBVER = 0, flash = null, POSTS = [], WAFILE = null;
 async function loadAll() {
   const [d, p] = await Promise.all([api("/rest/v1/club_draft?select=key,data"), api("/rest/v1/club_published?select=key,data,version")]);
   DRAFT = {}; d.forEach(r => DRAFT[r.key] = r.data);
+  try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); } catch (e) { POSTS = []; }
   PUB = {}; PUBVER = 0; p.forEach(r => { PUB[r.key] = r.data; PUBVER = Math.max(PUBVER, r.version | 0); });
 }
 async function loadRole() {
@@ -442,6 +447,7 @@ function viewHome() {
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Choose a new password" }), h("div", { class: "fld" }, h("label", { for: "pw-new", text: "New password" }), nw),
       h("div", { class: "btns" }, btn("Save password", async () => { if (nw.value.length < 8) { m.textContent = "Use at least 8 characters."; m.className = "msg bad"; return; } try { await authFetch("/user", { password: nw.value }, await freshToken(), "PUT"); authNotice = null; flash = { ok: true, text: "Password changed." }; render(); } catch (x) { m.textContent = x.message; m.className = "msg bad"; } }, "primary")), m));
   }
+  nodes.push(postCard());
   // publish panel
   const pub = h("div", { class: "card pubcard" }, h("h2", { text: "Publishing" }));
   const pvBtn = btn("Preview", () => openPreview());
@@ -519,8 +525,139 @@ async function viewHistory() {
       r.version === PUBVER ? null : btn("Restore", async () => { if (!confirm("Load version " + r.version + " into your draft? Your current draft will be replaced.")) return; try { await rpc("club_restore_to_draft", { p_version: r.version }); await loadAll(); flash = { ok: true, text: "Version " + r.version + " is in your draft. Check it, then publish." }; location.hash = "#home"; render(); } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } })))), msg);
 }
 
+/* ---------- posts: session updates and general posts ---------- */
+const mediaUrl = p => SB_URL + "/storage/v1/object/public/club-media/" + p;
+const dueSession = () => POSTS.filter(p => p.kind === "session" && !p.wa_sent && new Date(p.publish_at) <= new Date());
+function postText(p) { return (p.body || "").trim(); }
+async function shareWhatsApp(p, file) {
+  const text = postText(p);
+  try {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return "shared"; }
+  } catch (e) { if (e && e.name === "AbortError") return "cancelled"; }
+  try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+  return file ? "text" : "shared";
+}
+async function markSent(id) { try { await rpc("club_post_mark_sent", { p_id: id }); const p = POSTS.find(x => x.id === id); if (p) p.wa_sent = true; } catch (e) {} }
+async function prefetchMedia(p) {
+  WAFILE = null; if (!p || !p.media_path) return;
+  try { const r = await fetch(mediaUrl(p.media_path)); const b = await r.blob(); WAFILE = new File([b], p.media_path.split("/").pop(), { type: b.type }); } catch (e) {}
+}
+function postCard() {
+  const card = h("div", { class: "card" }, h("h2", { text: "Post an update" }),
+    h("p", { class: "lede", text: "Tell members about a session, or make a general post. Add a picture or a video, and schedule it if you like." }),
+    h("div", { class: "btns" }, h("a", { class: "btn primary", href: "#post", text: "New post" })));
+  const due = dueSession();
+  if (due.length) {
+    const p = due[0];
+    prefetchMedia(p);
+    const m = h("p", { class: "msg", role: "status" });
+    card.append(h("p", { class: "msg bad", style: "margin-top:12px", text: "Your session update from " + fmtDate(p.publish_at) + " hasn't been sent to the WhatsApp group yet." }),
+      h("div", { class: "btns" },
+        btn("Send to WhatsApp", async () => { const r = await shareWhatsApp(p, WAFILE); if (r !== "cancelled") { await markSent(p.id); render(); } }, "primary"),
+        btn("Skip WhatsApp", async () => { await markSent(p.id); render(); })), m);
+  }
+  return card;
+}
+function viewPost() {
+  let kind = null, file = null, previewUrl = null, busy = false;
+  const root = h("div");
+  const rc = (...n) => root.replaceChildren(...n.flat().filter(Boolean));
+  const draw = () => {
+    const fl = flashNode();
+    if (!kind) {
+      rc(fl, h("p", { class: "hint", text: "What kind of post is it?" }),
+        h("div", { class: "tiles" },
+          h("button", { class: "tile", type: "button" }, h("b", { text: "Session update" }), h("span", { text: "Goes on the app, then opens WhatsApp so you can send it to the group." })),
+          h("button", { class: "tile", type: "button" }, h("b", { text: "General post" }), h("span", { text: "Saved here for Instagram and Facebook. Not connected yet." }))));
+      const t = $$(".tile", root); t[0].addEventListener("click", () => { kind = "session"; draw(); }); t[1].addEventListener("click", () => { kind = "general"; draw(); });
+      return;
+    }
+    const body = h("textarea", { id: "pbody", rows: "6", maxlength: "2000", placeholder: kind === "session" ? "e.g. Tonight 8pm. Topic: pressure. Tea and biscuits as always." : "Write your post" });
+    const pick = h("input", { id: "pfile", type: "file", accept: "image/*,video/mp4,video/quicktime,video/webm" });
+    const prev = h("div", { class: "pvmedia" });
+    pick.addEventListener("change", () => {
+      file = pick.files[0] || null; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null; prev.replaceChildren();
+      if (!file) return;
+      if (file.size > 50 * 1024 * 1024 && !file.type.startsWith("image/")) { file = null; pick.value = ""; prev.append(h("p", { class: "msg bad", text: "That video is over 50 MB. Trim or compress it and try again." })); return; }
+      previewUrl = URL.createObjectURL(file);
+      prev.append(file.type.startsWith("video/") ? h("video", { src: previewUrl, controls: "", playsinline: "", preload: "metadata" }) : h("img", { src: previewUrl, alt: "Chosen picture" }));
+    });
+    const when = h("input", { id: "pwhen", type: "datetime-local" });
+    const msg = h("p", { class: "msg", role: "status" });
+    const go = h("button", { class: "btn primary", type: "button", text: "Post" });
+    when.addEventListener("input", () => { go.textContent = when.value ? "Schedule" : "Post"; });
+    go.addEventListener("click", async () => {
+      if (busy) return; const text = body.value.trim();
+      if (!text && !file) { msg.textContent = "Add some text or a picture first."; msg.className = "msg bad"; return; }
+      let at = null; if (when.value) { at = new Date(when.value); if (isNaN(at) || at <= new Date()) { msg.textContent = "Pick a time in the future, or clear it to post now."; msg.className = "msg bad"; return; } }
+      busy = true; go.disabled = true; msg.className = "msg"; msg.textContent = file ? "Uploading…" : "Posting…";
+      try {
+        let path = null, type = null, shareFile = null;
+        if (file) {
+          const isImg = file.type.startsWith("image/"); let up = file;
+          if (isImg) up = await shrinkImage(file);
+          type = isImg ? "image" : "video"; shareFile = up;
+          const ext = isImg ? (up.type === "image/png" ? "png" : "jpg") : ((file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4");
+          path = kind + "/" + Date.now().toString(36) + "." + ext;
+          const t = await freshToken();
+          const r = await fetch(SB_URL + "/storage/v1/object/club-media/" + path, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": up.type || "application/octet-stream" }, body: up });
+          if (!r.ok) { let j = {}; try { j = await r.json(); } catch (e) {} throw new Error("Couldn't upload the file. " + (j.message || j.error || r.status)); }
+        }
+        const res = await rpc("club_post_create", { p_kind: kind, p_body: text, p_media_path: path, p_media_type: type, p_publish_at: at ? at.toISOString() : null });
+        for (const old of (res.delete || [])) { try { const t = await freshToken(); await fetch(SB_URL + "/storage/v1/object/club-media/" + old, { method: "DELETE", headers: { apikey: SB_KEY, Authorization: "Bearer " + t } }); } catch (e) {} }
+        try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); } catch (e) {}
+        const post = { id: res.id, kind, body: text, media_path: path, media_type: type, publish_at: (at || new Date()).toISOString() };
+        done(post, shareFile, !!at);
+      } catch (x) { busy = false; go.disabled = false; msg.textContent = x.message; msg.className = "msg bad"; }
+    });
+    rc(fl,
+      h("div", { class: "card" }, h("h2", { text: kind === "session" ? "Session update" : "General post" }),
+        h("div", { class: "fld" }, h("label", { for: "pbody", text: "Your message" }), body),
+        h("div", { class: "fld" }, h("label", { for: "pfile", text: "Picture or video (optional)" }), pick, prev,
+          h("p", { class: "hint", text: "Only the latest one is kept, so each new post replaces the last one's file. Videos up to 50 MB." })),
+        h("div", { class: "fld" }, h("label", { for: "pwhen", text: "Schedule for later (optional)" }), when,
+          h("p", { class: "hint", text: kind === "session" ? "Leave empty to post now. A scheduled update appears in the app at that time, and the Send to WhatsApp button shows here when it is due." : "Leave empty to save it now." })),
+        h("div", { class: "btns" }, go, btn("Change type", () => { kind = null; file = null; draw(); })), msg));
+  };
+  async function done(post, shareFile, scheduled) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    const out = h("p", { class: "msg ok", role: "status" });
+    const actions = h("div", { class: "btns" });
+    const card = h("div", { class: "card" }, h("h2", { text: scheduled ? "Scheduled" : "Posted" }), out, actions);
+    root.replaceChildren(card);
+    if (post.kind === "general") { out.textContent = scheduled ? "Saved. It's set for " + fmtDate(post.publish_at) + "." : "Saved. Instagram and Facebook aren't connected yet, so nothing has been sent out."; }
+    else if (scheduled) { out.textContent = "Scheduled for " + fmtDate(post.publish_at) + ". It will appear in the app then. When it's due, a Send to WhatsApp button will show on the main screen."; }
+    else {
+      out.textContent = "Posted to the app. Opening WhatsApp…";
+      const r = await shareWhatsApp(post, shareFile).catch(() => "failed");
+      if (r === "shared" || r === "text") { await markSent(post.id); out.textContent = r === "text" ? "Posted to the app. WhatsApp can't take the picture from here, so only the text was sent over. Add the picture in WhatsApp if you want it." : "Posted to the app and sent to WhatsApp."; }
+      else out.textContent = "Posted to the app. Tap below to send it to WhatsApp.";
+      if (r !== "shared" && r !== "text") actions.append(btn("Send to WhatsApp", async () => { const r2 = await shareWhatsApp(post, shareFile); if (r2 !== "cancelled") { await markSent(post.id); out.textContent = "Sent to WhatsApp."; } }, "primary"));
+    }
+    actions.append(h("a", { class: "btn", href: "#home", text: "Done" }), btn("Another post", () => { kind = null; file = null; busy = false; draw(); }));
+  }
+  draw();
+  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "‹ Back" })), h("h1", { text: "Post" }), root);
+}
+function shrinkImage(f) {
+  return new Promise(resolve => {
+    const img = new Image(), u = URL.createObjectURL(f);
+    img.onload = () => {
+      URL.revokeObjectURL(u);
+      const max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height));
+      if (sc === 1 && f.size < 1.5 * 1024 * 1024) return resolve(f);
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => resolve(b ? new File([b], "post.jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); resolve(f); };
+    img.src = u;
+  });
+}
+
 /* ---------- preview: the member app, showing your changes ---------- */
-function previewContent(live) { if (live) return clone(PUB); const c = clone(DRAFT); Object.keys(WORK).forEach(k => { c[k] = clone(WORK[k]); }); return c; }
+function previewContent(live) { if (live) { const c0 = clone(PUB), lp0 = POSTS.filter(p => p.kind === "session" && new Date(p.publish_at) <= new Date())[0]; if (lp0) c0._post = lp0; return c0; } const c = clone(DRAFT); const lp = POSTS.filter(p => p.kind === "session").sort((a, b) => new Date(b.publish_at) - new Date(a.publish_at))[0]; if (lp) c._post = lp; Object.keys(WORK).forEach(k => { c[k] = clone(WORK[k]); }); return c; }
 function openPreview() {
   if ($("#pv")) return;
   let live = false;
@@ -547,6 +684,7 @@ function render() {
   window.scrollTo(0, 0);
   if (!hs.startsWith("s/")) WORK = {};
   if (hs.startsWith("s/")) viewScreen(hs.slice(2));
+  else if (hs === "post") viewPost();
   else if (hs === "team" && ME.role === "master") viewTeam();
   else if (hs === "history" && ME.role === "master") viewHistory();
   else viewHome();
