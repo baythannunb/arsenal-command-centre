@@ -123,6 +123,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .msg{margin:12px 0 0;font-size:15px}
 .msg.ok{color:var(--good)} .msg.bad{color:var(--alert)}
 .lock{overflow:hidden}
+.pvbar{background:var(--amber);color:#110f21;font-size:12.5px;font-weight:700;text-align:center;padding:4px 8px}
 @media (max-width:430px){.brand svg{display:none}.brand b{font-size:22px}.sos{padding:8px 10px;font-size:13px}.top-in{gap:8px}}
 </style>
 </head>
@@ -151,7 +152,8 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
+const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const DEFAULT = {"brand":{"name":"Mentality Men's Club","tagline":"Rayleigh · Every Tuesday"},"session":{"day":2,"start":"20:00","end":"21:30","venue":"Equal People Performing Arts","address":"29 Brook Road, Rayleigh, SS6 7XJ","phone":"07507 483430","whatsapp":"447507483430","chips":["Free","Men 18+","No booking","No need to talk"],"pause":null},"this_week":{"sample":true,"title":"Pressure, and where it comes from","blurb":"An open chat about the pressure we put on ourselves, and what actually helps."},"notices":{"items":[]},"home":{"cards":[{"id":"next","on":true},{"id":"this_week","on":true},{"id":"notices","on":true},{"id":"coming","on":true},{"id":"mate","on":true},{"id":"share","on":true}],"coming":{"title":"Thinking of coming?","body":"You don't need to book, and you don't have to say anything. Plenty of lads just sit with a brew the first time. Message first if that feels easier."},"mate":{"title":"Check on a mate","intro":"Noticed someone's gone quiet? You don't need the right words.","tips":[{"id":"moment","head":"Pick your moment.","body":"Side by side (a drive, a walk, a pint) is often easier than face to face."},{"id":"ask","head":"Ask plainly.","body":"\"You've seemed quieter lately. How are you really doing?\""},{"id":"listen","head":"Listen, don't fix.","body":"Let it be awkward for a bit. Just being asked matters."},{"id":"direct","head":"If suicide comes up, ask directly.","body":"Asking doesn't put the idea in someone's head. Stay with them and get help: 999 if they're in immediate danger, or Samaritans on 116 123."}]},"share":{"title":"Spread the word","body":"Know a man who could use a Tuesday night out of his head?","message":"Mentality Men's Club: free peer support for men in Rayleigh. {day}s, {start}–{end}, {venue}. No booking, no need to talk, just turn up. {link}"}},"first_night":{"sample":true,"intro":"Walking into a room of strangers is the hard bit. Here's how it works, so there are no surprises.","steps":[{"id":"before","title":"Before you come","body":"It's free, with no membership and no booking. If you'd like to ask something first, message or call the organisers. Come as you are."},{"id":"there","title":"Getting there","body":"We meet at {venue}, {address}, on {day} evenings, {start} to {end}. Use the directions button on Home to open it in your maps app."},{"id":"evening","title":"During the evening","body":"Some nights have a topic or an activity, others are more relaxed. You can join in, or just listen.\nThere's tea and snacks, and donations are welcome but never expected."},{"id":"after","title":"After","body":"Leave when you like. Come back next week, or don't. There's no obligation either way."}],"worries":[{"id":"talk","q":"Do I have to talk?","a":"No. You never have to speak, and nobody will put you on the spot."},{"id":"therapy","q":"Is this therapy?","a":"No. It's a peer group: men looking out for each other. It isn't a replacement for professional support, and if you need that, the Help page can point you to it."},{"id":"private","q":"Is it confidential?","a":"Yes. What's said in the room stays in the room. That's one of the group's ground rules, alongside no judgement."},{"id":"where","q":"I don't live in Rayleigh.","a":"That's fine. Any man aged 18 or over is welcome."}]},"tools":{"breathing":{"on":true,"title":"Box breathing","body":"In for 4, hold for 4, out for 4, hold for 4. A minute or two is plenty.","seconds":{"in":4,"hold1":4,"out":4,"hold2":4}},"grounding":{"on":true,"title":"5-4-3-2-1 grounding","body":"Pulls your attention out of your head and into the room.","steps":["Things you can see","Things you can feel","Things you can hear","Things you can smell","Thing you can taste"],"done":"Nicely done. Take one slow breath."},"starters":{"on":true,"title":"Something to talk about","body":"Conversation starters for a mate, or for yourself on a walk."}},"prompts":{"items":[{"id":"p1","text":"What's been weighing on you this week?"},{"id":"p2","text":"What's something you've done lately that you're quietly proud of?"},{"id":"p3","text":"Who do you go to when things get heavy?"},{"id":"p4","text":"What did you learn growing up about showing how you feel?"},{"id":"p5","text":"What would you tell a mate who was in your shoes right now?"},{"id":"p6","text":"What does a good day look like for you at the moment?"},{"id":"p7","text":"When did you last properly switch off, and what helped?"},{"id":"p8","text":"What's one small thing that would make next week easier?"},{"id":"p9","text":"What's the pressure you put on yourself that nobody else sees?"},{"id":"p10","text":"What's something you wish people asked you more often?"}]},"helplines":{"intro":"Reaching out is a strong move, not a weak one. Pick whatever feels doable.","items":[{"id":"999","name":"In immediate danger, or about to harm yourself?","blurb":"Call 999 now, or go to your nearest A&E.","number":"999","tel":"999","urgent":true,"checked":null},{"id":"samaritans","name":"Samaritans","blurb":"Free, any time, day or night. You don't have to be suicidal to call.","number":"116 123","tel":"116123","checked":null},{"id":"calm","name":"CALM","blurb":"Campaign Against Living Miserably, for men. Phone or webchat, 5pm to midnight.","number":"0800 58 58 58","tel":"0800585858","checked":null},{"id":"nhs111","name":"NHS 111","blurb":"For urgent help that isn't an emergency. Ask for the mental health option if you're offered it.","number":"111","tel":"111","checked":null},{"id":"mind","name":"Mind","blurb":"Information and advice on mental health, and where to find support near you.","url":"https://www.mind.org.uk","label":"mind.org.uk","checked":null},{"id":"group","name":"The group","blurb":"Not a crisis line, but real people who'll answer. Call, text or WhatsApp {phone}.","tel":"{phone}","checked":null}]},"links":{"website":"https://www.mentalitymensclub.co.uk","instagram":"","facebook":"","donate":""},"footer":{"lines":["Mentality Men's Club C.I.C. is a peer support group, not therapy, and this app isn't an emergency service.","No accounts and no tracking. What you save on the check-in page stays on your phone."]},"nav":{"tabs":[{"id":"home","label":"Home","on":true},{"id":"first-night","label":"First night","on":true},{"id":"tools","label":"Tools","on":true},{"id":"check-in","label":"Check-in","on":true},{"id":"help","label":"Help","on":true,"locked":true}]},"features":{"share_button":true,"checkin_note":true,"low_mood_nudge":true,"social_buttons":true,"install_hint":true,"version_footer":true,"draft_labels":true}};
@@ -162,8 +164,8 @@ const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Satur
 const fmt12 = t => { const [h, m] = String(t).split(":").map(Number); return ((h % 12) || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? "am" : "pm"); };
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  set(k, v) { if (PREVIEW) return false; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { if (PREVIEW) return; try { localStorage.removeItem(k); } catch (e) {} }
 };
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -183,10 +185,11 @@ function applyBlocks(rows) {
   (rows || []).forEach(r => { if (r && r.key && r.data && typeof r.data === "object") { out[r.key] = r.data; v = Math.max(v, r.version | 0); } });
   C = out; contentVersion = v || 1;
 }
-const cached = store.get("mmc.content", null);
+const cached = PREVIEW ? null : store.get("mmc.content", null);
 if (cached) applyBlocks(cached);
 
 async function loadLive() {
+  if (PREVIEW) return;
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
     const res = await fetch(SB_URL + "/rest/v1/club_published?select=key,data,version", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }, signal: ctl.signal });
@@ -407,6 +410,7 @@ async function myRole() {
   } catch (e) { return undefined; }
 }
 function handleAuthHash() {
+  if (PREVIEW) return;
   const raw = location.hash.slice(1);
   if (!/access_token=|error_description=/.test(raw)) return;
   const p = new URLSearchParams(raw);
@@ -489,7 +493,9 @@ $("#sheet-close").addEventListener("click", closeSettings);
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").hidden) closeSettings(); });
 
 /* ---------- header, footer, boot ---------- */
+function applyContent(obj) { C = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), obj || {}); contentVersion = "preview"; }
 function renderChrome() {
+  if (PREVIEW && !$("#pvbar")) document.body.prepend(h("div", { id: "pvbar", class: "pvbar", text: "Preview. Only you can see this." }));
   const b = C.brand || DEFAULT.brand;
   $("#br-name").textContent = b.name; $("#br-tag").textContent = b.tagline || ""; document.title = b.name; $("#brand-link").setAttribute("aria-label", b.name + ", home");
   const lines = ((C.footer && C.footer.lines) || []).map(t => h("p", { text: t }));
@@ -498,9 +504,13 @@ function renderChrome() {
 }
 function renderAll() { renderChrome(); renderNav(); renderHome(); renderFirst(); renderTools(); renderHelp(); renderHist(); route(); }
 buildCheckin(); renderAll(); loadLive(); handleAuthHash();
+if (PREVIEW) {
+  addEventListener("message", e => { if (e.origin !== location.origin || e.source !== window.parent) return; const d = e.data; if (d && d.type === "mmc-preview" && d.content && typeof d.content === "object") { applyContent(d.content); renderAll(); } });
+  window.parent.postMessage({ type: "mmc-preview-ready" }, location.origin);
+}
 setInterval(() => { if (!$("#v-home").hidden) renderHome(); }, 60000);
 
-if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if (!PREVIEW && "serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 </script>
 </body>

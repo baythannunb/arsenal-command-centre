@@ -158,13 +158,43 @@ details.li summary{cursor:pointer;padding:12px 0;font-weight:700}
 .ver:first-child{border-top:0}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);padding:2px 7px;border-radius:2px;margin-left:8px}
 body{padding-bottom:30px}
+
+/* compact, toolkit-style controls */
+.btn{min-height:38px;padding:0 12px;font-size:14px;font-weight:650}
+.btns{gap:8px;margin-top:10px}
+.view>*+*{margin-top:12px}
+.card{padding:14px}
+.card h2{font-size:24px;margin-bottom:6px}
+.fld{margin-top:10px}
+.fld input,.fld select{min-height:40px}
+h1{font-size:30px}
+.sec{font-size:22px;margin-top:18px!important}
+.tiles{grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:92px;padding:12px}
+.tile b{font-size:21px;line-height:1.05;padding-right:14px}
+.tile span{font-size:12.5px;line-height:1.3;margin-top:6px}
+.chg{top:9px;right:9px;width:10px;height:10px;padding:0;border:0;background:var(--amber);font-size:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card2);padding:0 10px;min-height:36px;font-size:13px;font-weight:650;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.kv{padding:7px 0;font-size:14px}
+.savebar{padding:10px 12px}
+.savebar .btns{flex-wrap:nowrap}
+.pvwrap{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column}
+.pvbar2{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+.pvbar2 b{font-family:var(--head);font-weight:400;font-size:22px}
+.pvbar2 .seg{flex:1;max-width:260px}
+.pvnote{margin:6px 12px 0;text-align:center}
+.pvframe{flex:1;min-height:0;display:flex;justify-content:center;padding:8px 10px 10px}
+.pvframe iframe{width:100%;max-width:430px;height:100%;border:1px solid var(--line);background:#110f21}
+.lock{overflow:hidden}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag">Admin</span></div></header>
 <main class="view" id="app"></main>
 <script>
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -414,7 +444,8 @@ function viewHome() {
   }
   // publish panel
   const pub = h("div", { class: "card pubcard" }, h("h2", { text: "Publishing" }));
-  if (!changed.length) pub.append(h("p", { class: "lede", text: "Everything you've saved is live for members. Live content is version " + PUBVER + "." }));
+  const pvBtn = btn("Preview", () => openPreview());
+  if (!changed.length) pub.append(h("p", { class: "lede", text: "Everything you've saved is live for members. Live content is version " + PUBVER + "." }), h("div", { class: "btns" }, pvBtn));
   else {
     const names = SCREENS.filter(screenChanged).map(s => s.title);
     pub.append(h("p", { class: "lede", text: "You have saved changes that members can't see yet. Live content is version " + PUBVER + "." }), h("ul", { class: "tips" }, names.map(n => h("li", { text: n }))));
@@ -429,12 +460,12 @@ function viewHome() {
       if (!dArmed) { dArmed = true; dis.textContent = "Tap again to discard"; setTimeout(() => { dArmed = false; dis.textContent = "Discard saved changes"; }, 5000); return; }
       try { await rpc("club_discard_draft"); await loadAll(); flash = { ok: true, text: "Your saved changes were discarded. The draft matches what's live." }; render(); } catch (x) { m.textContent = x.message; m.className = "msg bad"; }
     });
-    pub.append(h("div", { class: "fld" }, h("label", { for: "pl", text: "Name for this version (optional)" }), lab), h("div", { class: "fld" }, h("label", { for: "pn", text: "Note (optional)" }), note), h("div", { class: "btns" }, go, dis), m);
+    pub.append(h("div", { class: "fld" }, h("label", { for: "pl", text: "Name for this version (optional)" }), lab), h("div", { class: "fld" }, h("label", { for: "pn", text: "Note (optional)" }), note), h("div", { class: "btns" }, pvBtn, go, dis), m);
   }
   nodes.push(pub);
   // what to edit
-  nodes.push(h("h2", { class: "sec", text: "What do you want to change?" }));
-  nodes.push(h("div", { class: "tiles" }, visible().map(s => h("a", { class: "tile", href: "#s/" + s.id }, h("b", { text: s.title }), h("span", { text: s.desc }), screenChanged(s) ? h("i", { class: "chg", text: "Not published" }) : null))));
+  nodes.push(h("h2", { class: "sec", text: "What do you want to change?" }), h("p", { class: "hint", text: "An amber square on a tile means saved but not published yet." }));
+  nodes.push(h("div", { class: "tiles" }, visible().map(s => h("a", { class: "tile", href: "#s/" + s.id }, h("b", { text: s.title }), h("span", { text: s.desc }), screenChanged(s) ? h("i", { class: "chg", title: "Saved, not published yet", "aria-label": "Saved, not published yet" }) : null))));
   if (ME.role === "master") nodes.push(h("div", { class: "tiles" }, h("a", { class: "tile", href: "#team" }, h("b", { text: "Team" }), h("span", { text: "Who can edit, and what they can do" })), h("a", { class: "tile", href: "#history" }, h("b", { text: "Version history" }), h("span", { text: "Look back and restore an earlier version" }))));
   nodes.push(h("div", { class: "card" }, h("h2", { text: "This app" }), h("div", { class: "kv" }, h("span", { text: "Admin app version" }), h("span", { text: APP_VERSION })), h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: ME.email + " (" + ME.role + ")" })),
     h("div", { class: "btns" }, h("a", { class: "btn", href: MEMBER_URL, text: "Open the member app" }), btn("Check for updates", checkUpdate), btn("Sign out", signOut)), h("p", { class: "numline", id: "up", role: "status" })));
@@ -454,7 +485,7 @@ function viewScreen(id) {
   if (!sc) { location.hash = "#home"; return; }
   WORK = {}; sc.blocks.forEach(b => WORK[b.key] = clone(DRAFT[b.key] || {}));
   dirty = false;
-  const ctx = { touch() { dirty = true; const s = stateEl(); if (s) { s.textContent = "Unsaved changes"; s.className = "state warn"; } } };
+  const ctx = { touch() { dirty = true; const s = stateEl(); if (s) { s.textContent = "Unsaved"; s.className = "state warn"; } } };
   const msg = h("p", { class: "msg", id: "smsg", role: "status" }), fl = flashNode();
   const save = btn("Save changes", async () => {
     const err = sc.fix ? sc.fix(WORK) : null; if (err) { msg.textContent = err; msg.className = "msg bad"; return; }
@@ -465,7 +496,7 @@ function viewScreen(id) {
   }, "primary");
   const body = sc.blocks.map(b => h("div", { class: "card" }, renderFields(b.fields, WORK[b.key], ctx)));
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: sc.title }), fl, ...body,
-    h("div", { class: "savebar" }, h("span", { id: "state", class: "state", text: "No unsaved changes" }), save), msg);
+    h("div", { class: "savebar" }, h("span", { id: "state", class: "state", text: "Saved" }), h("div", { class: "btns", style: "margin:0" }, btn("Preview", () => openPreview()), save)), msg);
 }
 async function viewTeam() {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Team" }), h("p", { class: "lede", text: "Loading…" }));
@@ -488,11 +519,33 @@ async function viewHistory() {
       r.version === PUBVER ? null : btn("Restore", async () => { if (!confirm("Load version " + r.version + " into your draft? Your current draft will be replaced.")) return; try { await rpc("club_restore_to_draft", { p_version: r.version }); await loadAll(); flash = { ok: true, text: "Version " + r.version + " is in your draft. Check it, then publish." }; location.hash = "#home"; render(); } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } })))), msg);
 }
 
+/* ---------- preview: the member app, showing your changes ---------- */
+function previewContent(live) { if (live) return clone(PUB); const c = clone(DRAFT); Object.keys(WORK).forEach(k => { c[k] = clone(WORK[k]); }); return c; }
+function openPreview() {
+  if ($("#pv")) return;
+  let live = false;
+  const frame = h("iframe", { title: "Preview of the member app", src: MEMBER_URL + "?preview=1#home" });
+  const send = () => { try { frame.contentWindow.postMessage({ type: "mmc-preview", content: previewContent(live) }, location.origin); } catch (e) {} };
+  const b1 = h("button", { type: "button", text: "Changes", "aria-pressed": "true" }), b2 = h("button", { type: "button", text: "Live", "aria-pressed": "false" });
+  const set = v => { live = v; b1.setAttribute("aria-pressed", String(!v)); b2.setAttribute("aria-pressed", String(v)); send(); };
+  b1.addEventListener("click", () => set(false)); b2.addEventListener("click", () => set(true));
+  const onMsg = e => { if (e.origin === location.origin && e.source === frame.contentWindow && e.data && e.data.type === "mmc-preview-ready") send(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const close = () => { removeEventListener("message", onMsg); removeEventListener("keydown", onKey); $("#pv").remove(); document.body.classList.remove("lock"); };
+  addEventListener("message", onMsg); addEventListener("keydown", onKey);
+  const box = h("div", { id: "pv", class: "pvwrap", role: "dialog", "aria-modal": "true", "aria-label": "Preview" },
+    h("div", { class: "pvbar2" }, h("b", { text: "Preview" }), h("div", { class: "seg" }, b1, b2), btn("Close", close)),
+    h("p", { class: "hint pvnote", text: "This is the member app. Your changes show here before anyone else sees them." }),
+    h("div", { class: "pvframe" }, frame));
+  document.body.append(box); document.body.classList.add("lock");
+}
+
 /* ---------- routing and start ---------- */
 function render() {
   if (!ME) return;
   const hs = location.hash.slice(1) || "home";
   window.scrollTo(0, 0);
+  if (!hs.startsWith("s/")) WORK = {};
   if (hs.startsWith("s/")) viewScreen(hs.slice(2));
   else if (hs === "team" && ME.role === "master") viewTeam();
   else if (hs === "history" && ME.role === "master") viewHistory();
