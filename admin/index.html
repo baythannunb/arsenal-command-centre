@@ -311,12 +311,20 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .msgbub{position:relative;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;min-height:0;cursor:pointer}
 .msgbub[hidden]{display:none}.msgbub b{position:absolute;top:-0.25rem;right:-0.25rem;min-width:1.125rem;height:1.125rem;padding:0 0.25rem;border-radius:62rem;background:#c0392b;color:#fff;font-size:0.6875rem;line-height:1.125rem;text-align:center;font-weight:700}.msgbub b[hidden]{display:none}
 .ihd .btn{white-space:nowrap}
+.isplit.compact{grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:0.5rem}
+.compact .irow{padding:0.5rem 0.5rem;gap:0.25rem}.compact .irow .star,.compact .irow .new,.compact .irow .il em{display:none}
+.compact .irow .il b{font-size:0.8125rem}.compact .irow .ib>span{font-size:0.75rem}
+.compact .ilist{max-height:none}
+.compact .ihd h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.125rem}
+.compact .ihd .btn{padding:0 0.5rem;font-size:0.75rem;min-height:2rem}
+.compact .chatbox{flex-direction:column}.compact .chatbox .btn{min-height:2.25rem;border-radius:0.875rem;width:100%}
+.compact .ipane .chatlist{height:min(46vh,24rem)}.compact .bub{max-width:92%}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.0.0";
+<script>const APP_VERSION = "3.1.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -753,7 +761,7 @@ function inboxCard() {
 }
 const fmtT = d => { const x = new Date(d), n = new Date(), t = x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); return x.toDateString() === n.toDateString() ? t : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + t; };
 function viewInbox(selId) {
-  const wide = WIDE(), sel = wide ? selId : null;
+  const wide = WIDE(), sel = selId || null;
   const list = h("div", { class: "ilist" });
   const who = r => (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "");
   const short = d => { const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const dd = (n - x) / 864e5; return dd < 6 ? x.toLocaleDateString("en-GB", { weekday: "short" }) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
@@ -783,10 +791,10 @@ function viewInbox(selId) {
   srch.addEventListener("input", () => { INB.q = srch.value; paint(CHATROWS); });
   const tabs = [["all", "All"], ["unread", "Unread"], ["star", "Starred"]].map(([k, l]) => { const b = h("button", { type: "button", text: l, "aria-pressed": String(INB.f === k) }); b.addEventListener("click", () => { INB.f = k; tabs.forEach(t => t.setAttribute("aria-pressed", String(t === b))); paint(CHATROWS); }); return b; });
   const tool = h("div", { class: "itool" }, srch, h("div", { class: "seg" }, ...tabs));
-  if (!wide) { show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, tool, list); return; }
+  if (!wide && !sel) { show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, tool, list); return; }
   const pane = h("div", { class: "ipane" });
   if (sel) { (CHATROWS.length ? Promise.resolve() : draw()).then(() => { if (location.hash.slice(1) === "chat/" + sel) { viewChat(sel, pane); setTimeout(draw, 1500); } }); } else pane.append(h("p", { class: "lede", text: "Pick a conversation on the left." }));
-  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, tool, h("div", { class: "isplit" }, list, pane));
+  show(h("p", { class: "hint" }, h("a", { href: wide ? "#home" : "#inbox", text: wide ? "\u2039 Back" : "\u2039 All messages" })), wide ? h("h1", { text: "Messages" }) : null, wide ? intro : null, tool, h("div", { class: "isplit" + (wide ? "" : " compact") }, list, pane));
 }
 function viewChat(id, mount) {
   const info = CHATROWS.find(r => r.id === id), title = info ? (info.who || "Guest") + (info.guest && info.who ? " (guest)" : "") : "Conversation";
@@ -1015,7 +1023,7 @@ function render() {
   else if (hs === "post") viewPost();
   else if (hs === "inbox") viewInbox();
   else if (hs.startsWith("guide/")) viewGuide(hs.slice(6));
-  else if (hs.startsWith("chat/")) { if (WIDE()) viewInbox(hs.slice(5)); else viewChat(hs.slice(5)); }
+  else if (hs.startsWith("chat/")) viewInbox(hs.slice(5));
   else if (hs === "members") viewMembers();
   else if (hs === "team" && ME.role === "master") viewTeam();
   else if (hs === "history" && ME.role === "master") viewHistory();
