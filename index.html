@@ -236,7 +236,7 @@ html[data-theme=light] #welcome{background-image:none}
 
 <script>
 
-const APP_VERSION = "2.3.4";
+const APP_VERSION = "2.4.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -782,7 +782,7 @@ function prefsCard() {
   const p = getPrefs(), box = h("div");
   const group = (key, label, opts) => h("div", { class: "fld", role: "group", "aria-label": label }, h("label", { text: label }), h("div", { class: "btns" }, ...opts.map(([v, t]) => {
     const b = h("button", { class: "btn" + (p[key] === v ? " primary" : ""), type: "button", "aria-pressed": String(p[key] === v), text: t });
-    b.addEventListener("click", () => { p[key] = v; try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(p); draw(); });
+    b.addEventListener("click", () => { Object.assign(p, getPrefs()); p[key] = v; try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(p); acctPatch({ theme: p.theme, size: p.size }); draw(); });
     return b;
   })));
   const draw = () => box.replaceChildren(group("theme", "Appearance", [["dark", "Dark"], ["light", "Light"], ["auto", "Match my phone"]]), group("size", "Text size", [["normal", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]]), h("p", { class: "hint", text: "These choices are saved on this phone only." }));
@@ -797,6 +797,35 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const isStandalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSub() { const reg = await navigator.serviceWorker.getRegistration("./n/"); return reg ? reg.pushManager.getSubscription() : null; }
+/* ---------- account sync: preferences and notification choices follow the account ---------- */
+let acctCache = null, acctDone = null;
+async function acctGet() {
+  try { const t = await freshToken(); if (!t || !sess) return null; const r = await fetch(SB_URL + "/rest/v1/club_user_prefs?select=prefs&user_id=eq." + sess.sub, { headers: { apikey: SB_KEY, Authorization: "Bearer " + t } }); if (!r.ok) return null; const rows = await r.json(); acctCache = rows.length ? (rows[0].prefs || {}) : {}; return acctCache; } catch (e) { return null; }
+}
+async function acctPatch(patch) {
+  try { const t = await freshToken(); if (!t || !sess) return; const cur = acctCache || (await acctGet()) || {}; const next = Object.assign({}, cur, patch); acctCache = next; await fetch(SB_URL + "/rest/v1/club_user_prefs?on_conflict=user_id", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: sess.sub, prefs: next, updated_at: new Date().toISOString() }) }); } catch (e) {}
+}
+async function acctSync() {
+  const a = await acctGet(); if (!a) return;
+  const local = getPrefs();
+  if (a.theme || a.size) { const p = Object.assign({}, local, a.theme ? { theme: a.theme } : {}, a.size ? { size: a.size } : {}); try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(p); }
+  else if (local.theme !== "dark" || local.size !== "normal") acctPatch({ theme: local.theme, size: local.size });
+  if (a.notif && a.notif.on && pushOk() && Notification.permission === "granted" && typeof PUSH_CTX !== "undefined") {
+    try { if (!(await pushSub())) { const pf = await pushSubscribeNow(PUSH_CTX.kind, PUSH_CTX.types, PUSH_CTX.call, a.notif); acctPatch({ notif: Object.assign({}, a.notif, pf, { on: true }) }); } } catch (e) {}
+  }
+}
+function acctOnce() { if (!sess || acctDone === sess.sub) return; acctDone = sess.sub; acctCache = null; acctSync(); }
+async function pushSubscribeNow(kind, types, call, init) {
+  const reg = await navigator.serviceWorker.register("push-sw.js", { scope: "./n/" });
+  await new Promise(res => { const w = reg.installing || reg.waiting || reg.active; if (!w || w.state === "activated") return res(); w.addEventListener("statechange", () => { if (w.state === "activated") res(); }); });
+  const kr = await fetch(PUSH_FN, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "key" }) });
+  const key = (await kr.json()).key; if (!key) throw new Error("Couldn't get set up. Try again in a minute.");
+  const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} }
+  const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = !!(init && init[t[0]]));
+  await call("club_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_kind: kind, p_token: kind === "member" ? chatToken() : null, p_prefs: prefs });
+  return prefs;
+}
+const PUSH_CTX = { kind: "member", types: [["replies", "Replies from the organisers"]], call: chatRpc };
 function pushCard(kind, types, call) {
   const body = h("div"), msg = h("p", { class: "msg", role: "status" });
   const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "bad"); };
@@ -812,13 +841,7 @@ function pushCard(kind, types, call) {
           on.disabled = true; say("Setting up\u2026", true);
           try {
             if (await Notification.requestPermission() !== "granted") throw new Error("Notifications weren't allowed.");
-            const reg = await navigator.serviceWorker.register("push-sw.js", { scope: "./n/" });
-            await new Promise(res => { const w = reg.installing || reg.waiting || reg.active; if (!w || w.state === "activated") return res(); w.addEventListener("statechange", () => { if (w.state === "activated") res(); }); });
-            const kr = await fetch(PUSH_FN, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "key" }) });
-            const key = (await kr.json()).key; if (!key) throw new Error("Couldn't get set up. Try again in a minute.");
-            const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} }
-            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = false);
-            await call("club_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_kind: kind, p_token: kind === "member" ? chatToken() : null, p_prefs: prefs });
+            const nb = (acctCache && acctCache.notif) || {}; const pf = await pushSubscribeNow(kind, types, call, nb); acctPatch({ notif: Object.assign({}, nb, pf, { on: true }) });
             await draw();
           } catch (e) { on.disabled = false; say(e.message || "Couldn't turn on notifications."); }
         });
@@ -828,11 +851,11 @@ function pushCard(kind, types, call) {
         kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Tick the ones you want. They all start unticked." }));
         types.forEach(([k, label]) => {
           const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] === true;
-          c.addEventListener("change", async () => { prefs[k] = c.checked; try { await call("club_push_prefs", { p_endpoint: sub.endpoint, p_prefs: prefs }); say("Saved.", true); } catch (e) { say(e.message); } });
+          c.addEventListener("change", async () => { prefs[k] = c.checked; try { await call("club_push_prefs", { p_endpoint: sub.endpoint, p_prefs: prefs }); say("Saved.", true); acctPatch({ notif: Object.assign({}, (acctCache && acctCache.notif) || {}, prefs, { on: true }) }); } catch (e) { say(e.message); } });
           kids.push(h("div", { class: "pn" }, c, h("label", { for: id, text: label })));
         });
         const off = h("button", { class: "btn", type: "button", text: "Turn off on this phone" });
-        off.addEventListener("click", async () => { try { await call("club_push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); await draw(); } catch (e) { say(e.message); } });
+        off.addEventListener("click", async () => { try { await call("club_push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); acctPatch({ notif: Object.assign({}, (acctCache && acctCache.notif) || {}, { on: false }) }); await draw(); } catch (e) { say(e.message); } });
         kids.push(h("div", { class: "btns" }, off));
       }
     }
@@ -895,6 +918,7 @@ function logoEl(cls) { const d = document.createElement("div"); d.className = "l
   sp.addEventListener("click", () => { if (welcomed) done(); }); sp.addEventListener("animationend", e => { if (e.animationName === "spOut") done(); });
   document.body.append(sp);
 })();
+setTimeout(acctOnce, 1500); setInterval(acctOnce, 5000);
 </script>
 </body>
 </html>
