@@ -292,12 +292,19 @@ html{background:var(--bg)}
 .ipane .chatlist{height:min(50vh,28rem)}
 body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 #bars>div:first-child{padding-top:calc(env(safe-area-inset-top) + 0.5rem)!important}#bars>div:not(:first-child){padding-top:0.5rem!important}body.hasbar .top{padding-top:0.625rem}
+.irow{display:flex;gap:0.625rem;align-items:center}
+.irow .av{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--head);font-size:1.25rem;background:var(--card2);border:1px solid var(--line);color:var(--accent)}
+.irow .ib{flex:1;min-width:0}.irow .il{display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem}
+.irow .il b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irow .il em{flex:none;font-style:normal;font-size:0.75rem;color:var(--mute)}
+.irow.unread .il b{font-weight:700;color:var(--text)}.irow.unread span{color:var(--text)}
+.irow.unread .av{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (max-width:40rem){.isplit{grid-template-columns:4.75rem minmax(0,1fr);gap:0.5rem}.irow{flex-direction:column;gap:0.25rem;padding:0.5rem 0.125rem;text-align:center}.irow .ib{width:100%}.irow .il{display:block}.irow .il em,.irow .ib>span{display:none}.irow .il b{display:block;font-size:0.75rem;font-family:var(--font,inherit)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.7.3";
+<script>const APP_VERSION = "2.8.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -517,7 +524,7 @@ const SCREENS = [
 
 /* ---------- views ---------- */
 const app = () => $("#app");
-const WIDE = () => matchMedia("(min-width:40rem)").matches;
+const WIDE = () => true;
 const show = (...n) => { app().replaceChildren(...n.flat().filter(Boolean)); const hs = location.hash.slice(1); app().classList.toggle("wide", WIDE() && (hs === "inbox" || hs.startsWith("chat/"))); if (ME && (hs === "" || hs === "home") && typeof logoEl === "function") { const hd = document.createElement("div"); hd.className = "hero"; hd.append(logoEl(), h("span", { class: "atag", text: "Admin" })); app().prepend(hd); } };
 const stateEl = () => $("#state");
 function fmtDate(s) { try { return new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
@@ -736,12 +743,16 @@ const fmtT = d => { const x = new Date(d), n = new Date(), t = x.toLocaleTimeStr
 function viewInbox(selId) {
   const wide = WIDE(), sel = wide ? selId : null;
   const list = h("div", { class: wide ? "ilist" : "tiles" });
-  const paint = rows => list.replaceChildren(...(rows.length ? rows.map(r => h("a", { class: (wide ? "irow" : "tile") + (r.unread ? " unread" : "") + (r.id === sel ? " sel" : ""), href: "#chat/" + r.id },
-    h("b", { text: (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "") + (r.unread ? "  \u25cf" : "") }), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last_sender !== "admin" && worried(r.last) ? "\u2691 " : "") + (r.last || "") }), h("span", { class: "hint", style: "display:block", text: fmtT(r.last_at) }))) :
+  const who = r => (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "");
+  const short = d => { const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const dd = (n - x) / 864e5; return dd < 6 ? x.toLocaleDateString("en-GB", { weekday: "short" }) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+  const paint = rows => list.replaceChildren(...(rows.length ? rows.map(r => h("a", { class: "irow" + (r.unread ? " unread" : "") + (r.id === sel ? " sel" : ""), href: "#chat/" + r.id },
+    h("i", { class: "av", text: ((r.who || "G").replace(/\(.*\)/, "").trim().charAt(0) || "G").toUpperCase() }),
+    h("div", { class: "ib" }, h("div", { class: "il" }, h("b", { text: who(r) }), h("em", { text: short(r.last_at) })), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last_sender !== "admin" && worried(r.last) ? "\u2691 " : "") + (r.last || "") })))) :
     [h("p", { class: "lede", text: "No conversations yet. They are deleted automatically after 90 days of no messages." })]));
   const draw = async () => {
     let rows; try { rows = await rpc("club_chat_list"); } catch (e) { list.replaceChildren(h("p", { class: "msg bad", text: e.message })); return; }
     CHATROWS = rows; CHATUNREAD = rows.filter(r => r.unread).length; paint(rows);
+    if (!sel && rows.length && location.hash.slice(1) === "inbox") location.replace("#chat/" + rows[0].id);
   };
   if (CHATROWS.length) paint(CHATROWS);
   draw(); clearInterval(listTimer); listTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 8000);
