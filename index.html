@@ -101,7 +101,13 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .help .big{display:inline-block;margin-top:8px;font-family:var(--head);font-size:40px;line-height:1;font-weight:400;letter-spacing:.04em;color:var(--text);text-decoration:none}
 .help.urgent .big{color:var(--alert)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+@media (max-width:430px){.nav a{font-size:11px}}
+.nav a{position:relative}.nav a .dot{position:absolute;top:8px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--alert);border:1px solid var(--card)}
+.chatwrap{display:flex;flex-direction:column}.chatlist{height:min(30vh,260px);overflow-y:auto;border:1px solid var(--line);border-radius:2px;background:var(--card);padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:82%;padding:8px 11px;border-radius:2px;font-size:15.5px;line-height:1.4}.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.bub .bt{display:block;font-size:11px;opacity:.65;margin-top:3px}.bub .bn{display:block;font-size:12px;font-weight:700;color:var(--amber);margin-bottom:2px}
+.bub.me{align-self:flex-end;background:var(--accent);color:#110f21}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+.chatbox{display:flex;gap:8px}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--nav);color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
 .nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav a[aria-current="page"]{color:var(--accent)}
@@ -146,6 +152,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
   <section class="view" id="v-first-night" hidden aria-label="Your first night"></section>
   <section class="view" id="v-tools" hidden aria-label="Tools"></section>
   <section class="view" id="v-check-in" hidden aria-label="Check-in"></section>
+  <section class="view" id="v-messages" hidden aria-label="Messages"></section>
   <section class="view" id="v-help" hidden aria-label="Get help now"></section>
 </main>
 <div class="foot" id="foot"></div>
@@ -154,11 +161,11 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.8.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
-const DEFAULT = {"brand":{"name":"Mentality Men's Club","tagline":"Rayleigh · Every Tuesday"},"session":{"day":2,"start":"20:00","end":"21:30","venue":"Equal People Performing Arts","address":"29 Brook Road, Rayleigh, SS6 7XJ","phone":"07507 483430","whatsapp":"447507483430","chips":["Free","Men 18+","No booking","No need to talk"],"pause":null},"this_week":{"sample":true,"title":"Pressure, and where it comes from","blurb":"An open chat about the pressure we put on ourselves, and what actually helps."},"notices":{"items":[]},"home":{"cards":[{"id":"next","on":true},{"id":"this_week","on":true},{"id":"notices","on":true},{"id":"coming","on":true},{"id":"mate","on":true},{"id":"share","on":true}],"coming":{"title":"Thinking of coming?","body":"You don't need to book, and you don't have to say anything. Plenty of lads just sit with a brew the first time. Message first if that feels easier."},"mate":{"title":"Check on a mate","intro":"Noticed someone's gone quiet? You don't need the right words.","tips":[{"id":"moment","head":"Pick your moment.","body":"Side by side (a drive, a walk, a pint) is often easier than face to face."},{"id":"ask","head":"Ask plainly.","body":"\"You've seemed quieter lately. How are you really doing?\""},{"id":"listen","head":"Listen, don't fix.","body":"Let it be awkward for a bit. Just being asked matters."},{"id":"direct","head":"If suicide comes up, ask directly.","body":"Asking doesn't put the idea in someone's head. Stay with them and get help: 999 if they're in immediate danger, or Samaritans on 116 123."}]},"share":{"title":"Spread the word","body":"Know a man who could use a Tuesday night out of his head?","message":"Mentality Men's Club: free peer support for men in Rayleigh. {day}s, {start}–{end}, {venue}. No booking, no need to talk, just turn up. {link}"}},"first_night":{"sample":true,"intro":"Walking into a room of strangers is the hard bit. Here's how it works, so there are no surprises.","steps":[{"id":"before","title":"Before you come","body":"It's free, with no membership and no booking. If you'd like to ask something first, message or call the organisers. Come as you are."},{"id":"there","title":"Getting there","body":"We meet at {venue}, {address}, on {day} evenings, {start} to {end}. Use the directions button on Home to open it in your maps app."},{"id":"evening","title":"During the evening","body":"Some nights have a topic or an activity, others are more relaxed. You can join in, or just listen.\nThere's tea and snacks, and donations are welcome but never expected."},{"id":"after","title":"After","body":"Leave when you like. Come back next week, or don't. There's no obligation either way."}],"worries":[{"id":"talk","q":"Do I have to talk?","a":"No. You never have to speak, and nobody will put you on the spot."},{"id":"therapy","q":"Is this therapy?","a":"No. It's a peer group: men looking out for each other. It isn't a replacement for professional support, and if you need that, the Help page can point you to it."},{"id":"private","q":"Is it confidential?","a":"Yes. What's said in the room stays in the room. That's one of the group's ground rules, alongside no judgement."},{"id":"where","q":"I don't live in Rayleigh.","a":"That's fine. Any man aged 18 or over is welcome."}]},"tools":{"breathing":{"on":true,"title":"Box breathing","body":"In for 4, hold for 4, out for 4, hold for 4. A minute or two is plenty.","seconds":{"in":4,"hold1":4,"out":4,"hold2":4}},"grounding":{"on":true,"title":"5-4-3-2-1 grounding","body":"Pulls your attention out of your head and into the room.","steps":["Things you can see","Things you can feel","Things you can hear","Things you can smell","Thing you can taste"],"done":"Nicely done. Take one slow breath."},"starters":{"on":true,"title":"Something to talk about","body":"Conversation starters for a mate, or for yourself on a walk."}},"prompts":{"items":[{"id":"p1","text":"What's been weighing on you this week?"},{"id":"p2","text":"What's something you've done lately that you're quietly proud of?"},{"id":"p3","text":"Who do you go to when things get heavy?"},{"id":"p4","text":"What did you learn growing up about showing how you feel?"},{"id":"p5","text":"What would you tell a mate who was in your shoes right now?"},{"id":"p6","text":"What does a good day look like for you at the moment?"},{"id":"p7","text":"When did you last properly switch off, and what helped?"},{"id":"p8","text":"What's one small thing that would make next week easier?"},{"id":"p9","text":"What's the pressure you put on yourself that nobody else sees?"},{"id":"p10","text":"What's something you wish people asked you more often?"}]},"helplines":{"intro":"Reaching out is a strong move, not a weak one. Pick whatever feels doable.","items":[{"id":"999","name":"In immediate danger, or about to harm yourself?","blurb":"Call 999 now, or go to your nearest A&E.","number":"999","tel":"999","urgent":true,"checked":null},{"id":"samaritans","name":"Samaritans","blurb":"Free, any time, day or night. You don't have to be suicidal to call.","number":"116 123","tel":"116123","checked":null},{"id":"calm","name":"CALM","blurb":"Campaign Against Living Miserably, for men. Phone or webchat, 5pm to midnight.","number":"0800 58 58 58","tel":"0800585858","checked":null},{"id":"nhs111","name":"NHS 111","blurb":"For urgent help that isn't an emergency. Ask for the mental health option if you're offered it.","number":"111","tel":"111","checked":null},{"id":"mind","name":"Mind","blurb":"Information and advice on mental health, and where to find support near you.","url":"https://www.mind.org.uk","label":"mind.org.uk","checked":null},{"id":"group","name":"The group","blurb":"Not a crisis line, but real people who'll answer. Call, text or WhatsApp {phone}.","tel":"{phone}","checked":null}]},"links":{"website":"https://www.mentalitymensclub.co.uk","instagram":"","facebook":"","donate":""},"footer":{"lines":["Mentality Men's Club C.I.C. is a peer support group, not therapy, and this app isn't an emergency service.","No tracking. What you save on the check-in page stays on your phone."]},"nav":{"tabs":[{"id":"home","label":"Home","on":true},{"id":"first-night","label":"First night","on":true},{"id":"tools","label":"Tools","on":true},{"id":"check-in","label":"Check-in","on":true},{"id":"help","label":"Help","on":true,"locked":true}]},"features":{"share_button":true,"checkin_note":true,"low_mood_nudge":true,"social_buttons":true,"install_hint":true,"version_footer":true,"draft_labels":true,"require_signin":false}};
+const DEFAULT = {"brand":{"name":"Mentality Men's Club","tagline":"Rayleigh · Every Tuesday"},"session":{"day":2,"start":"20:00","end":"21:30","venue":"Equal People Performing Arts","address":"29 Brook Road, Rayleigh, SS6 7XJ","phone":"07507 483430","whatsapp":"447507483430","chips":["Free","Men 18+","No booking","No need to talk"],"pause":null},"this_week":{"sample":true,"title":"Pressure, and where it comes from","blurb":"An open chat about the pressure we put on ourselves, and what actually helps."},"notices":{"items":[]},"home":{"cards":[{"id":"next","on":true},{"id":"this_week","on":true},{"id":"notices","on":true},{"id":"coming","on":true},{"id":"mate","on":true},{"id":"share","on":true}],"coming":{"title":"Thinking of coming?","body":"You don't need to book, and you don't have to say anything. Plenty of lads just sit with a brew the first time. Message first if that feels easier."},"mate":{"title":"Check on a mate","intro":"Noticed someone's gone quiet? You don't need the right words.","tips":[{"id":"moment","head":"Pick your moment.","body":"Side by side (a drive, a walk, a pint) is often easier than face to face."},{"id":"ask","head":"Ask plainly.","body":"\"You've seemed quieter lately. How are you really doing?\""},{"id":"listen","head":"Listen, don't fix.","body":"Let it be awkward for a bit. Just being asked matters."},{"id":"direct","head":"If suicide comes up, ask directly.","body":"Asking doesn't put the idea in someone's head. Stay with them and get help: 999 if they're in immediate danger, or Samaritans on 116 123."}]},"share":{"title":"Spread the word","body":"Know a man who could use a Tuesday night out of his head?","message":"Mentality Men's Club: free peer support for men in Rayleigh. {day}s, {start}–{end}, {venue}. No booking, no need to talk, just turn up. {link}"}},"first_night":{"sample":true,"intro":"Walking into a room of strangers is the hard bit. Here's how it works, so there are no surprises.","steps":[{"id":"before","title":"Before you come","body":"It's free, with no membership and no booking. If you'd like to ask something first, message or call the organisers. Come as you are."},{"id":"there","title":"Getting there","body":"We meet at {venue}, {address}, on {day} evenings, {start} to {end}. Use the directions button on Home to open it in your maps app."},{"id":"evening","title":"During the evening","body":"Some nights have a topic or an activity, others are more relaxed. You can join in, or just listen.\nThere's tea and snacks, and donations are welcome but never expected."},{"id":"after","title":"After","body":"Leave when you like. Come back next week, or don't. There's no obligation either way."}],"worries":[{"id":"talk","q":"Do I have to talk?","a":"No. You never have to speak, and nobody will put you on the spot."},{"id":"therapy","q":"Is this therapy?","a":"No. It's a peer group: men looking out for each other. It isn't a replacement for professional support, and if you need that, the Help page can point you to it."},{"id":"private","q":"Is it confidential?","a":"Yes. What's said in the room stays in the room. That's one of the group's ground rules, alongside no judgement."},{"id":"where","q":"I don't live in Rayleigh.","a":"That's fine. Any man aged 18 or over is welcome."}]},"tools":{"breathing":{"on":true,"title":"Box breathing","body":"In for 4, hold for 4, out for 4, hold for 4. A minute or two is plenty.","seconds":{"in":4,"hold1":4,"out":4,"hold2":4}},"grounding":{"on":true,"title":"5-4-3-2-1 grounding","body":"Pulls your attention out of your head and into the room.","steps":["Things you can see","Things you can feel","Things you can hear","Things you can smell","Thing you can taste"],"done":"Nicely done. Take one slow breath."},"starters":{"on":true,"title":"Something to talk about","body":"Conversation starters for a mate, or for yourself on a walk."}},"prompts":{"items":[{"id":"p1","text":"What's been weighing on you this week?"},{"id":"p2","text":"What's something you've done lately that you're quietly proud of?"},{"id":"p3","text":"Who do you go to when things get heavy?"},{"id":"p4","text":"What did you learn growing up about showing how you feel?"},{"id":"p5","text":"What would you tell a mate who was in your shoes right now?"},{"id":"p6","text":"What does a good day look like for you at the moment?"},{"id":"p7","text":"When did you last properly switch off, and what helped?"},{"id":"p8","text":"What's one small thing that would make next week easier?"},{"id":"p9","text":"What's the pressure you put on yourself that nobody else sees?"},{"id":"p10","text":"What's something you wish people asked you more often?"}]},"helplines":{"intro":"Reaching out is a strong move, not a weak one. Pick whatever feels doable.","items":[{"id":"999","name":"In immediate danger, or about to harm yourself?","blurb":"Call 999 now, or go to your nearest A&E.","number":"999","tel":"999","urgent":true,"checked":null},{"id":"samaritans","name":"Samaritans","blurb":"Free, any time, day or night. You don't have to be suicidal to call.","number":"116 123","tel":"116123","checked":null},{"id":"calm","name":"CALM","blurb":"Campaign Against Living Miserably, for men. Phone or webchat, 5pm to midnight.","number":"0800 58 58 58","tel":"0800585858","checked":null},{"id":"nhs111","name":"NHS 111","blurb":"For urgent help that isn't an emergency. Ask for the mental health option if you're offered it.","number":"111","tel":"111","checked":null},{"id":"mind","name":"Mind","blurb":"Information and advice on mental health, and where to find support near you.","url":"https://www.mind.org.uk","label":"mind.org.uk","checked":null},{"id":"group","name":"The group","blurb":"Not a crisis line, but real people who'll answer. Call, text or WhatsApp {phone}.","tel":"{phone}","checked":null}]},"links":{"website":"https://www.mentalitymensclub.co.uk","instagram":"","facebook":"","donate":""},"footer":{"lines":["Mentality Men's Club C.I.C. is a peer support group, not therapy, and this app isn't an emergency service.","No tracking. What you save on the check-in page stays on your phone."]},"nav":{"tabs":[{"id":"home","label":"Home","on":true},{"id":"first-night","label":"First night","on":true},{"id":"tools","label":"Tools","on":true},{"id":"check-in","label":"Check-in","on":true},{"id":"messages","label":"Messages","on":true},{"id":"help","label":"Help","on":true,"locked":true}]},"features":{"share_button":true,"checkin_note":true,"low_mood_nudge":true,"social_buttons":true,"install_hint":true,"version_footer":true,"draft_labels":true,"require_signin":false}};
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -225,11 +232,14 @@ const ICONS = {
   "first-night": '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/>',
   "tools": '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   "check-in": '<path d="M20 12a8 8 0 11-3-6.2"/><path d="M8.5 12.5l2.5 2.5 6-7"/>',
+  "messages": '<path d="M4 5h16v11H9l-5 4z"/>',
   "help": '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>'
 };
-const VIEW_IDS = ["home", "first-night", "tools", "check-in", "help"];
+const VIEW_IDS = ["home", "first-night", "tools", "check-in", "messages", "help"];
 function tabs() {
   let t = ((C.nav && C.nav.tabs) || DEFAULT.nav.tabs).filter(x => VIEW_IDS.includes(x.id) && x.on !== false);
+  const all = ((C.nav && C.nav.tabs) || DEFAULT.nav.tabs);
+  if (!all.some(x => x.id === "messages")) { const hi = t.findIndex(x => x.id === "help"); t.splice(hi < 0 ? t.length : hi, 0, { id: "messages", label: "Messages", on: true }); }
   if (!t.some(x => x.id === "help")) t.push({ id: "help", label: "Help", on: true });   // Help can never be hidden
   return t;
 }
@@ -246,6 +256,7 @@ function route() {
   VIEW_IDS.forEach(v => { $("#v-" + v).hidden = v !== id; });
   $$(".nav a").forEach(a => a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (id !== "tools") stopBreathing();
+  if (id === "messages" && !gateOn()) startChat(); else stopChat();
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
@@ -576,7 +587,6 @@ function renderChrome() {
   $("#foot").replaceChildren(...lines);
 }
 function renderAll() { renderChrome(); renderNav(); renderHome(); renderFirst(); renderTools(); renderHelp(); renderHist(); if (gateOn()) $("#v-home").prepend(gateCard()); route(); updateWho(); }
-buildCheckin(); renderAll(); loadLive(); handleAuthHash();
 if (PREVIEW) {
   addEventListener("message", e => { if (e.origin !== location.origin || e.source !== window.parent) return; const d = e.data; if (d && d.type === "mmc-preview" && d.content && typeof d.content === "object") { applyContent(d.content); renderAll(); } });
   window.parent.postMessage({ type: "mmc-preview-ready" }, location.origin);
@@ -588,88 +598,94 @@ if (!PREVIEW && "serviceWorker" in navigator && location.protocol === "https:") 
 
 
 /* ---------- message the organisers ---------- */
-const MSG_KEY = "mmc.msgs", MSG_SEEN = "mmc.msgseen";
-async function msgRpc(fn, args) {
-  const r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+function mbars() { let c = document.getElementById("mbars"); if (!c) { c = document.createElement("div"); c.id = "mbars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
+/* ---------- chat with the organisers (Messages tab) ---------- */
+const CHAT_KEY = "mmc.chat";
+function chatToken() {
+  let t = store.get(CHAT_KEY, null);
+  if (!t) { const old = store.get("mmc.msgs", []); t = (old && old[0]) || (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); })); store.set(CHAT_KEY, t); }
+  return t;
+}
+async function chatRpc(fn, args) {
+  const tok = await freshToken();
+  const r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + (tok || SB_KEY), "Content-Type": "application/json" }, body: JSON.stringify(args) });
   let j = null; try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error((j && (j.message || j.msg)) || "Couldn't send that. Please check your connection and try again.");
+  if (!r.ok) throw new Error((j && (j.message || j.msg)) || "Couldn't reach us. Please check your connection and try again.");
   return j;
 }
 function msgCard() {
-  const b = h("button", { class: "btn primary", type: "button", text: "Message the organisers" });
-  b.addEventListener("click", openMessages);
-  return h("div", { class: "card" }, h("h2", { text: "Message the organisers" }), h("p", { class: "lede", text: "Write to us privately. Only the organisers see it. You don't need an account." }), h("div", { class: "btns" }, b));
+  const b = h("button", { class: "btn primary", type: "button", text: "Open Messages" });
+  b.addEventListener("click", () => { location.hash = "#messages"; });
+  return h("div", { class: "card" }, h("h2", { text: "Message the organisers" }), h("p", { class: "lede", text: "Chat with us privately. Only the organisers see it." }), h("div", { class: "btns" }, b));
 }
-function openMessages() {
-  lastFocus = document.activeElement; $("#sheet").hidden = false; document.body.classList.add("lock");
-  $(".sheet-top h1").textContent = "Message us"; renderMessages(); $("#sheet-close").focus();
+let chatTimer = null, chatLast = -1, chatSending = false;
+const fmtT = d => { const x = new Date(d), n = new Date(), t = x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); return x.toDateString() === n.toDateString() ? t : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + t; };
+function drawChat(msgs, force) {
+  const list = $("#chat-list"); if (!list) return;
+  const last = msgs.length ? msgs[msgs.length - 1].id : 0;
+  if (!force && last === chatLast) return;
+  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 80 || chatLast === -1;
+  chatLast = last;
+  list.replaceChildren(...(msgs.length ? msgs.map(m => h("div", { class: "bub " + (m.sender === "admin" ? "them" : "me") },
+    m.sender === "admin" ? h("span", { class: "bn", text: m.admin_name || "admin" }) : null, h("p", { text: m.body }), h("span", { class: "bt", text: fmtT(m.at) }))) :
+    [h("p", { class: "lede", style: "text-align:center;margin:30px 10px", text: "No messages yet. Say hello. We'll reply here." })]));
+  if (near) list.scrollTop = list.scrollHeight;
 }
-async function renderMessages(note) {
-  const body = $("#set-body");
-  const safe = h("div", { class: "help urgent" }, h("h3", { text: "Not for emergencies" }),
-    h("p", { text: "We don't watch messages around the clock. If you're in danger right now, call 999. To talk to someone straight away, call Samaritans free on 116 123." }),
-    h("a", { class: "big", href: "tel:116123", text: "116 123" }));
-  const ta = h("textarea", { id: "mm-body", rows: "6", maxlength: "2000", placeholder: "Write your message", style: "width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit" });
-  const nm = h("input", { id: "mm-name", type: "text", maxlength: "60", autocomplete: "off" }), ct = h("input", { id: "mm-contact", type: "text", maxlength: "120", autocomplete: "off" });
-  const out = h("p", { class: "msg", role: "status", text: note || "" }); if (note) out.className = "msg ok";
-  const send = h("button", { class: "btn primary", type: "button", text: "Send" });
-  send.addEventListener("click", async () => {
-    const t = ta.value.trim(); if (!t) { out.textContent = "Write a message first."; out.className = "msg bad"; return; }
+async function loadChat() {
+  if (PREVIEW) return;
+  try { const j = await chatRpc("club_chat_get", { p_token: chatToken(), p_mark: true }); drawChat(j.messages || []); const nm = $("#chat-name"); if (nm && (j.messages || []).length) nm.hidden = true; setBadge(0); const rb = document.getElementById("replybar"); if (rb) rb.remove(); } catch (e) {}
+}
+function startChat() {
+  buildChat(); chatLast = -1;
+  if (PREVIEW) { drawChat([{ id: 1, sender: "member", body: "Hi, can I bring a friend on Tuesday?", at: new Date().toISOString() }, { id: 2, sender: "admin", admin_name: "admin.name", body: "Of course. See you there.", at: new Date().toISOString() }], true); return; }
+  loadChat(); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") loadChat(); }, 4000);
+}
+function stopChat() { clearInterval(chatTimer); chatTimer = null; }
+function buildChat() {
+  const el = $("#v-messages");
+  const safe = h("div", { class: "help urgent", style: "margin:0 0 10px" }, h("h3", { text: "Not for emergencies" }),
+    h("p", { text: "We don't watch messages around the clock. In danger right now? Call 999. To talk to someone straight away, call Samaritans free on 116 123." }), h("a", { class: "big", href: "tel:116123", text: "116 123" }));
+  const nm = h("input", { id: "chat-name", type: "text", maxlength: "60", autocomplete: "off", placeholder: "Your name (optional)", style: "width:100%;margin-bottom:8px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit" });
+  nm.hidden = !!sess;
+  const ta = h("textarea", { id: "chat-in", rows: "2", maxlength: "2000", placeholder: "Write a message", "aria-label": "Message", style: "flex:1;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit;resize:none" });
+  const out = h("p", { class: "msg", role: "status", id: "chat-msg" });
+  const send = h("button", { class: "btn primary", type: "button", text: "Send", style: "align-self:stretch" });
+  const go = async () => {
+    const t = ta.value.trim(); if (!t || chatSending) return;
     if (PREVIEW) { out.textContent = "Sending is switched off in preview."; out.className = "msg bad"; return; }
-    send.disabled = true; out.className = "msg"; out.textContent = "Sending…";
-    try {
-      const r = await msgRpc("club_message_send", { p_body: t, p_name: nm.value, p_contact: ct.value });
-      const a = store.get(MSG_KEY, []); a.unshift(r.token); store.set(MSG_KEY, a.slice(0, 5));
-      renderMessages("Sent. The organisers will see it. If you left a way to reach you, we'll use it. You can also check back here for a reply.");
-    } catch (e) { send.disabled = false; out.textContent = e.message; out.className = "msg bad"; }
-  });
-  const form = h("div", { class: "card" }, h("h2", { text: "Your message" }),
-    h("div", { class: "fld" }, h("label", { for: "mm-body", text: "What would you like to tell us?" }), ta),
-    h("div", { class: "fld" }, h("label", { for: "mm-name", text: "Your name (optional)" }), nm),
-    h("div", { class: "fld" }, h("label", { for: "mm-contact", text: "How can we reach you? Phone, WhatsApp or email (optional)" }), ct),
-    h("p", { class: "lede", style: "font-size:14px", text: "Without a way to reach you, we can only answer here. Messages are deleted after 90 days." }),
-    h("div", { class: "btns" }, send), out);
-  const cards = [safe, form];
-  const tokens = store.get(MSG_KEY, []);
-  if (tokens.length) {
-    const hist = h("div", { class: "card" }, h("h2", { text: "Your messages" }), h("p", { class: "lede", text: "Loading…" }));
-    cards.push(hist);
-    (async () => {
-      const rows = [];
-      const seen = store.get(MSG_SEEN, {}); for (const t of tokens) { try { const j = await msgRpc("club_message_get", { p_token: t }); if (j) { rows.push(j); if (j.reply) seen[t] = j.replied_at; } } catch (e) {} } store.set(MSG_SEEN, seen); msgPoll();
-      hist.replaceChildren(h("h2", { text: "Your messages" }), ...(rows.length ? rows.map(j => h("div", { class: "help" },
-        h("p", { style: "opacity:.7;font-size:13px", text: new Date(j.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + (j.reply ? " · Replied" : " · Waiting for a reply") }),
-        h("p", { style: "white-space:pre-line", text: j.body }),
-        j.reply ? h("p", { style: "white-space:pre-line;border-left:3px solid var(--accent);padding-left:10px;margin-top:8px", text: (j.replied_by || "Organisers") + ": " + j.reply }) : null)) : [h("p", { class: "lede", text: "Nothing to show yet." })]));
-    })();
-  }
-  body.replaceChildren(...cards);
+    chatSending = true; send.disabled = true; out.textContent = ""; out.className = "msg";
+    try { await chatRpc("club_chat_send", { p_token: chatToken(), p_body: t, p_name: nm.value || null }); ta.value = ""; nm.hidden = true; chatLast = -1; await loadChat(); }
+    catch (e) { out.textContent = e.message; out.className = "msg bad"; }
+    chatSending = false; send.disabled = false;
+  };
+  send.addEventListener("click", go);
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
+  el.replaceChildren(h("div", { class: "chatwrap" }, safe, h("div", { id: "chat-list", class: "chatlist", "aria-live": "polite" }), nm, h("div", { class: "chatbox" }, ta, send), out));
 }
-
-function mbars() { let c = document.getElementById("mbars"); if (!c) { c = document.createElement("div"); c.id = "mbars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
-/* ---------- reply banner: tells a member when the organisers have replied to their message ---------- */
+function setBadge(n) { const a = document.querySelector('.nav a[href="#messages"]'); if (!a) return; let d = a.querySelector(".dot"); if (n > 0 && !d) { d = h("i", { class: "dot" }); a.append(d); } else if (!n && d) d.remove(); }
+/* ---------- banner: tells a member when the organisers have replied ---------- */
 let msgDismissed = "";
 async function msgPoll() {
-  if (PREVIEW) return;
-  const old = document.getElementById("replybar"), rm = () => { const o = document.getElementById("replybar"); if (o) o.remove(); };
-  const tokens = store.get(MSG_KEY, []); if (!tokens.length || !navigator.onLine) return rm();
-  const seen = store.get(MSG_SEEN, {}), by = [];
-  for (const t of tokens) { try { const j = await msgRpc("club_message_get", { p_token: t }); if (j && j.reply && j.replied_at && seen[t] !== j.replied_at) by.push(j.replied_by || "the organisers"); } catch (e) {} }
-  const key = by.join("|") + "#" + by.length; if (!by.length || key === msgDismissed) return rm();
+  if (PREVIEW || (location.hash || "#home") === "#messages") return;
+  const rm = () => { const o = document.getElementById("replybar"); if (o) o.remove(); };
+  if (!navigator.onLine || !store.get(CHAT_KEY, null) && !sess) { setBadge(0); return rm(); }
+  let j; try { j = await chatRpc("club_chat_unread", { p_token: chatToken() }); } catch (e) { return; }
+  const n = (j && j.count) | 0; setBadge(n);
+  const key = n + "|" + (j && j.from); if (!n || key === msgDismissed) return rm();
   rm();
-  const names = [...new Set(by)], from = names.length === 1 ? names[0] : "the organisers";
   const bar = document.createElement("div"); bar.id = "replybar"; bar.setAttribute("role", "status");
   bar.style.cssText = "display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 12px;padding-top:calc(env(safe-area-inset-top) + 8px);background:#8d8bc1;color:#110f21;font:700 14px/1.3 inherit";
   const rd = document.createElement("button"); rd.type = "button"; rd.className = "btn"; rd.textContent = "Read";
   rd.style.cssText = "min-height:32px;padding:0 12px;margin-left:10px;background:#110f21;color:#d4cdbe;border:0";
-  rd.addEventListener("click", () => { rm(); openMessages(); });
+  rd.addEventListener("click", () => { rm(); location.hash = "#messages"; });
   const x = document.createElement("button"); x.type = "button"; x.className = "btn"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Dismiss");
   x.style.cssText = "min-height:32px;padding:0 10px;margin-left:6px;background:transparent;color:#110f21;border:1px solid #110f21";
   x.addEventListener("click", () => { msgDismissed = key; rm(); });
-  bar.append(document.createTextNode((by.length > 1 ? by.length + " new messages" : "New message") + " from " + from), rd, x); mbars().append(bar);
+  bar.append(document.createTextNode((n > 1 ? n + " new messages" : "New message") + " from " + (j.from || "the organisers")), rd, x); mbars().append(bar);
 }
-setTimeout(msgPoll, 2500); setInterval(msgPoll, 5 * 60 * 1000);
+setTimeout(msgPoll, 2500); setInterval(msgPoll, 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msgPoll(); });
+addEventListener("hashchange", () => setTimeout(msgPoll, 300));
 
 /* ---------- update banner: tells you when a new version is ready ---------- */
 (function () {
@@ -698,6 +714,8 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
   check(); setInterval(check, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
 })();
+/* ---------- start (last, so everything above is defined) ---------- */
+buildCheckin(); renderAll(); loadLive(); handleAuthHash();
 </script>
 </body>
 </html>
