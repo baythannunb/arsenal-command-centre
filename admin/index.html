@@ -207,7 +207,7 @@ input[type=file]{width:100%;color:var(--mute)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "1.9.1";
+<script>const APP_VERSION = "1.10.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -508,6 +508,7 @@ function viewHome() {
   { const pw = h("input", { id: "cpw", type: "password", autocomplete: "new-password" }), pm = h("p", { class: "msg", role: "status" });
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Change password" }), h("div", { class: "fld" }, h("label", { for: "cpw", text: "New password (8+ characters)" }), pw),
       h("div", { class: "btns" }, btn("Save password", async () => { if (pw.value.length < 8) { pm.textContent = "Use at least 8 characters."; pm.className = "msg bad"; return; } try { await authFetch("/user", { password: pw.value }, await freshToken(), "PUT"); pw.value = ""; pm.textContent = "Password changed."; pm.className = "msg ok"; } catch (x) { pm.textContent = x.message; pm.className = "msg bad"; } })), pm)); }
+  nodes.push(pushCard("admin", [["messages", "New messages from members"], ["posts", "Scheduled session post ready for WhatsApp"]], rpc));
   nodes.push(h("div", { class: "card" }, h("h2", { text: "This app" }), h("div", { class: "kv" }, h("span", { text: "Admin app version" }), h("span", { text: APP_VERSION })), h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: ME.email + " (" + ME.role + ")" })),
     h("div", { class: "btns" }, h("a", { class: "btn", href: MEMBER_URL, text: "Open the member app" }), btn("Check for updates", checkUpdate), btn("Sign out", signOut)), h("p", { class: "numline", id: "up", role: "status" })));
   show(...nodes);
@@ -599,7 +600,7 @@ function viewInbox() {
       h("b", { text: (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "") + (r.unread ? "  \u25cf" : "") }), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last || "") }), h("span", { class: "hint", style: "display:block", text: fmtT(r.last_at) }))) :
       [h("p", { class: "lede", text: "No conversations yet. They are deleted automatically after 90 days of no messages." })]));
   };
-  draw(); clearInterval(chatTimer); chatTimer = setInterval(draw, 5000);
+  draw(); clearInterval(chatTimer); chatTimer = setInterval(draw, 8000);
   show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }),
     h("p", { class: "hint", text: "These chats can be about someone's mental health. Don't share or screenshot them. Members see your admin name on your replies." }), list);
 }
@@ -618,7 +619,7 @@ function viewChat(id) {
   const go = async () => { const t = ta.value.trim(); if (!t) return; try { await rpc("club_chat_reply", { p_chat: id, p_body: t }); ta.value = ""; note.textContent = ""; await draw(true); } catch (e) { note.textContent = e.message; note.className = "msg bad"; } };
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
   const del = btn("Delete chat", async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete for good"; setTimeout(() => { armed = false; del.textContent = "Delete chat"; }, 4000); return; } try { await rpc("club_chat_delete", { p_chat: id }); location.hash = "#inbox"; } catch (e) { note.textContent = e.message; note.className = "msg bad"; } }, "danger");
-  draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 3000);
+  draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 4000);
   show(h("p", { class: "hint" }, h("a", { href: "#inbox", text: "\u2039 All messages" })), h("h1", { text: title }), list,
     h("div", { class: "chatbox" }, ta, btn("Send reply", go, "primary")), note, h("div", { class: "btns" }, del));
 }
@@ -830,8 +831,7 @@ function bars() { let c = document.getElementById("bars"); if (!c) { c = documen
     if (!ME || !sess || !navigator.onLine || document.visibilityState === "hidden") return;
     let nm = 0, nd = 0;
     try { nm = (await rpc("club_chat_unread_count")) | 0; } catch (e) {}
-    if (!window.__pp || Date.now() - window.__pp > 60000) { window.__pp = Date.now(); try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); } catch (e) {} }
-    nd = dueSession().length;
+    try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); nd = dueSession().length; } catch (e) {}
     const key = nm + "/" + nd; if ((!nm && !nd) || key === dismissed) return clear();
     const parts = []; if (nm) parts.push(nm + " chat" + (nm > 1 ? "s" : "") + " with new messages"); if (nd) parts.push(nd + " post" + (nd > 1 ? "s" : "") + " to send to WhatsApp");
     clear();
@@ -845,9 +845,61 @@ function bars() { let c = document.getElementById("bars"); if (!c) { c = documen
     x.addEventListener("click", () => { dismissed = key; clear(); });
     bar.append(document.createTextNode(parts.join(" \u00b7 ")), open, x); bars().append(bar);
   }
-  setTimeout(poll, 3000); setInterval(poll, 5000);
+  setTimeout(poll, 3000); setInterval(poll, 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
 })();
+
+/* ---------- push notifications (buzz this phone when the app is closed) ---------- */
+const PUSH_FN = SB_URL + "/functions/v1/push-send";
+const u8 = s => { const r = atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function pushSub() { const reg = await navigator.serviceWorker.getRegistration("./n/"); return reg ? reg.pushManager.getSubscription() : null; }
+function pushCard(kind, types, call) {
+  const body = h("div"), msg = h("p", { class: "msg", role: "status" });
+  const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "bad"); };
+  const draw = async () => {
+    const kids = [];
+    if (!pushOk()) kids.push(h("p", { class: "lede", text: isIOS && !isStandalone() ? "On iPhone, notifications only work once the app is on your Home Screen. Tap Share, then Add to Home Screen, then open it from there and come back here." : "This browser can't show notifications." }));
+    else if (Notification.permission === "denied") kids.push(h("p", { class: "lede", text: "Notifications are blocked for this app. Allow them in your phone's settings, then come back here." }));
+    else {
+      let sub = null; try { sub = await pushSub(); } catch (e) {}
+      if (!sub) {
+        const on = h("button", { class: "btn primary", type: "button", text: "Turn on notifications" });
+        on.addEventListener("click", async () => {
+          on.disabled = true; say("Setting up\u2026", true);
+          try {
+            if (await Notification.requestPermission() !== "granted") throw new Error("Notifications weren't allowed.");
+            const reg = await navigator.serviceWorker.register("push-sw.js", { scope: "./n/" });
+            await new Promise(res => { const w = reg.installing || reg.waiting || reg.active; if (!w || w.state === "activated") return res(); w.addEventListener("statechange", () => { if (w.state === "activated") res(); }); });
+            const kr = await fetch(PUSH_FN, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "key" }) });
+            const key = (await kr.json()).key; if (!key) throw new Error("Couldn't get set up. Try again in a minute.");
+            const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} }
+            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = true);
+            await call("club_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_kind: kind, p_token: kind === "member" ? chatToken() : null, p_prefs: prefs });
+            await draw();
+          } catch (e) { on.disabled = false; say(e.message || "Couldn't turn on notifications."); }
+        });
+        kids.push(h("p", { class: "lede", text: "Get a buzz on this phone even when the app is closed. Notifications never show the words of a message." }), h("div", { class: "btns" }, on));
+      } else {
+        let prefs = {}; try { prefs = (await call("club_push_get", { p_endpoint: sub.endpoint })) || {}; } catch (e) {}
+        kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Choose which ones you get:" }));
+        types.forEach(([k, label]) => {
+          const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] !== false;
+          c.addEventListener("change", async () => { prefs[k] = c.checked; try { await call("club_push_prefs", { p_endpoint: sub.endpoint, p_prefs: prefs }); say("Saved.", true); } catch (e) { say(e.message); } });
+          kids.push(h("div", { class: "chk" }, c, h("label", { for: id, text: label })));
+        });
+        const off = h("button", { class: "btn", type: "button", text: "Turn off on this phone" });
+        off.addEventListener("click", async () => { try { await call("club_push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); await draw(); } catch (e) { say(e.message); } });
+        kids.push(h("div", { class: "btns" }, off));
+      }
+    }
+    body.replaceChildren(...kids, msg);
+  };
+  draw();
+  return h("div", { class: "card" }, h("h2", { text: "Notifications" }), body);
+}
 
 /* ---------- update banner: tells you when a new version is ready ---------- */
 (function () {

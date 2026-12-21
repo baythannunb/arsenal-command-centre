@@ -25,9 +25,9 @@ jobs:
       - name: Collect the site files
         run: |
           mkdir _site
-          cp index.html sw.js manifest.webmanifest version.json icon-*.png _site/
+          cp index.html sw.js push-sw.js manifest.webmanifest version.json icon-*.png _site/
           mkdir _site/admin
-          cp admin/index.html admin/sw.js admin/manifest.webmanifest admin/version.json admin/icon-*.png _site/admin/
+          cp admin/index.html admin/sw.js admin/push-sw.js admin/manifest.webmanifest admin/version.json admin/icon-*.png _site/admin/
           cp index.html _site/404.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3

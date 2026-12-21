@@ -107,6 +107,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .chatwrap{display:flex;flex-direction:column}.chatlist{height:min(30vh,260px);overflow-y:auto;border:1px solid var(--line);border-radius:2px;background:var(--card);padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .bub{max-width:82%;padding:8px 11px;border-radius:2px;font-size:15.5px;line-height:1.4}.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.bub .bt{display:block;font-size:11px;opacity:.65;margin-top:3px}.bub .bn{display:block;font-size:12px;font-weight:700;color:var(--amber);margin-bottom:2px}
 .bub.me{align-self:flex-end;background:var(--accent);color:#110f21}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0}.chk input{width:22px;height:22px;flex:none}.chk label{font-size:16px}
 .chatbox{display:flex;gap:8px}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--nav);color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
 .nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -161,7 +162,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.9.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -565,7 +566,7 @@ async function renderSettings() {
       }));
   }
   org.append(h("p", { class: "msg", id: "set-msg", role: "status" }));
-  cards.push(app, org);
+  cards.push(app, pushCard("member", [["replies", "Replies from the organisers"]], chatRpc), org);
   body.replaceChildren(...cards);
 }
 let lastFocus = null;
@@ -686,6 +687,58 @@ async function msgPoll() {
 setTimeout(msgPoll, 2500); setInterval(() => { if (document.visibilityState === "visible") msgPoll(); }, 5000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msgPoll(); });
 addEventListener("hashchange", () => setTimeout(msgPoll, 300));
+
+/* ---------- push notifications (buzz this phone when the app is closed) ---------- */
+const PUSH_FN = SB_URL + "/functions/v1/push-send";
+const u8 = s => { const r = atob((s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function pushSub() { const reg = await navigator.serviceWorker.getRegistration("./n/"); return reg ? reg.pushManager.getSubscription() : null; }
+function pushCard(kind, types, call) {
+  const body = h("div"), msg = h("p", { class: "msg", role: "status" });
+  const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "bad"); };
+  const draw = async () => {
+    const kids = [];
+    if (!pushOk()) kids.push(h("p", { class: "lede", text: isIOS && !isStandalone() ? "On iPhone, notifications only work once the app is on your Home Screen. Tap Share, then Add to Home Screen, then open it from there and come back here." : "This browser can't show notifications." }));
+    else if (Notification.permission === "denied") kids.push(h("p", { class: "lede", text: "Notifications are blocked for this app. Allow them in your phone's settings, then come back here." }));
+    else {
+      let sub = null; try { sub = await pushSub(); } catch (e) {}
+      if (!sub) {
+        const on = h("button", { class: "btn primary", type: "button", text: "Turn on notifications" });
+        on.addEventListener("click", async () => {
+          on.disabled = true; say("Setting up\u2026", true);
+          try {
+            if (await Notification.requestPermission() !== "granted") throw new Error("Notifications weren't allowed.");
+            const reg = await navigator.serviceWorker.register("push-sw.js", { scope: "./n/" });
+            await new Promise(res => { const w = reg.installing || reg.waiting || reg.active; if (!w || w.state === "activated") return res(); w.addEventListener("statechange", () => { if (w.state === "activated") res(); }); });
+            const kr = await fetch(PUSH_FN, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "key" }) });
+            const key = (await kr.json()).key; if (!key) throw new Error("Couldn't get set up. Try again in a minute.");
+            const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} }
+            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = true);
+            await call("club_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_kind: kind, p_token: kind === "member" ? chatToken() : null, p_prefs: prefs });
+            await draw();
+          } catch (e) { on.disabled = false; say(e.message || "Couldn't turn on notifications."); }
+        });
+        kids.push(h("p", { class: "lede", text: "Get a buzz on this phone even when the app is closed. Notifications never show the words of a message." }), h("div", { class: "btns" }, on));
+      } else {
+        let prefs = {}; try { prefs = (await call("club_push_get", { p_endpoint: sub.endpoint })) || {}; } catch (e) {}
+        kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Choose which ones you get:" }));
+        types.forEach(([k, label]) => {
+          const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] !== false;
+          c.addEventListener("change", async () => { prefs[k] = c.checked; try { await call("club_push_prefs", { p_endpoint: sub.endpoint, p_prefs: prefs }); say("Saved.", true); } catch (e) { say(e.message); } });
+          kids.push(h("div", { class: "chk" }, c, h("label", { for: id, text: label })));
+        });
+        const off = h("button", { class: "btn", type: "button", text: "Turn off on this phone" });
+        off.addEventListener("click", async () => { try { await call("club_push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); await draw(); } catch (e) { say(e.message); } });
+        kids.push(h("div", { class: "btns" }, off));
+      }
+    }
+    body.replaceChildren(...kids, msg);
+  };
+  draw();
+  return h("div", { class: "card" }, h("h2", { text: "Notifications" }), body);
+}
 
 /* ---------- update banner: tells you when a new version is ready ---------- */
 (function () {
