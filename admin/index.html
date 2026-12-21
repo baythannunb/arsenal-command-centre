@@ -164,7 +164,7 @@ details.li summary{cursor:pointer;padding:12px 0;font-weight:700}
 .bub.me{align-self:flex-end;background:var(--amber);color:var(--accent-ink)}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
 .codebox{margin:12px 0;padding:14px;border:1px solid var(--amber);border-radius:2px;background:var(--card2);text-align:center}.codebox b{display:block;font-family:var(--head);font-weight:400;font-size:38px;letter-spacing:.12em;color:var(--text);user-select:all}
 .chatbox{display:flex;gap:8px}.chatbox textarea{flex:1}
-#who{text-transform:none;letter-spacing:.02em}
+#who{text-transform:none;letter-spacing:.02em;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);padding:2px 7px;border-radius:2px;margin-left:8px}
 body{padding-bottom:30px}
 
@@ -210,7 +210,7 @@ input[type=file]{width:100%;color:var(--mute)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.2.0";
+<script>const APP_VERSION = "2.2.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
