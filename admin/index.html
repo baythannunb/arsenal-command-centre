@@ -159,6 +159,7 @@ details.li summary{cursor:pointer;padding:12px 0;font-weight:700}
 .chatlist{height:min(46vh,400px);overflow-y:auto;border:1px solid var(--line);border-radius:2px;background:var(--card);padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
 .bub{max-width:82%;padding:8px 11px;border-radius:2px;font-size:15.5px;line-height:1.4}.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.bub .bt{display:block;font-size:11px;opacity:.65;margin-top:3px}.bub .bn{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
 .bub.me{align-self:flex-end;background:var(--amber);color:#110f21}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+.codebox{margin:12px 0;padding:14px;border:1px solid var(--amber);border-radius:2px;background:var(--card2);text-align:center}.codebox b{display:block;font-family:var(--head);font-weight:400;font-size:38px;letter-spacing:.12em;color:var(--text);user-select:all}
 .chatbox{display:flex;gap:8px}.chatbox textarea{flex:1}
 #who{text-transform:none;letter-spacing:.02em}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);padding:2px 7px;border-radius:2px;margin-left:8px}
@@ -206,7 +207,7 @@ input[type=file]{width:100%;color:var(--mute)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "1.8.0";
+<script>const APP_VERSION = "1.9.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -434,6 +435,21 @@ const screenChanged = sc => sc.blocks.some(b => stable(DRAFT[b.key]) !== stable(
 const visible = () => SCREENS.filter(s => !s.master || ME.role === "master");
 function flashNode() { const m = flash; flash = null; return m ? h("p", { class: "msg " + (m.ok ? "ok" : "bad"), role: "status", text: m.text }) : null; }
 
+async function fnAdmin(body, token) {
+  const r = await fetch(SB_URL + "/functions/v1/member-auth", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json", Authorization: "Bearer " + (token || SB_KEY) }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again."); return j;
+}
+function viewClaim() {
+  const fld = (id, label, type, ac) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, type, autocomplete: ac, autocapitalize: "none", spellcheck: "false" }));
+  const msg = h("p", { class: "msg", role: "status" }), say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "bad"); };
+  const form = h("form", { novalidate: "novalidate" }, fld("ce", "Your email (the one you were invited with)", "email", "username"), fld("cc", "Invite code", "text", "off"), fld("cp", "Choose your password (8+ characters)", "password", "new-password"),
+    h("div", { class: "btns" }, h("button", { class: "btn primary", type: "submit", text: "Claim my account" }), btn("Back", () => viewSignIn())), msg);
+  form.addEventListener("submit", async ev => { ev.preventDefault();
+    const em = $("#ce").value.trim().toLowerCase(), cd = $("#cc").value.trim(), pw = $("#cp").value; if (!em || !cd) return say("Enter your email and the invite code."); if (pw.length < 8) return say("Password needs at least 8 characters.");
+    say("Checking\u2026", true);
+    try { await fnAdmin({ action: "invite_claim", email: em, code: cd, password: pw }); saveSess(await authFetch("/token?grant_type=password", { email: em, password: pw })); authNotice = null; location.hash = "#home"; boot(); } catch (x) { say(x.message); } });
+  show(h("div", { class: "card" }, h("h2", { text: "Claim your organiser account" }), h("p", { class: "lede", text: "Use the email and invite code the master organiser gave you. The code works once and runs out after a day." }), form));
+}
 function viewSignIn() {
   const e = authNotice; const out = [];
   if (e && e.startsWith("error:")) out.push(h("p", { class: "msg bad", text: e.slice(6) }));
@@ -444,7 +460,7 @@ function viewSignIn() {
   const fp = btn("Forgot password", async () => { const em = $("#em").value.trim(); if (!em) return say("Type your email above first."); try { await authFetch("/recover?redirect_to=" + encodeURIComponent(APP_URL), { email: em }); say("If that email has an account, a reset link is on its way.", true); } catch (x) { say(x.message); } });
   const ca = btn("Create account", async () => { const em = $("#em").value.trim(), pw = $("#pw").value; if (!em || pw.length < 8) return say("Enter your email and a password of at least 8 characters."); try { await authFetch("/signup?redirect_to=" + encodeURIComponent(APP_URL), { email: em, password: pw }); say("Check your email and tap the link to confirm. Then sign in here.", true); } catch (x) { say(x.message); } });
   show(h("div", { class: "card" }, h("h2", { text: "Organiser sign-in" }), h("p", { class: "lede", text: "This app is for the people who run the club. Members use the main app." }), ...out, fld("em", "Email", "email", "username"), fld("pw", "Password", "password", "current-password"),
-    h("div", { class: "btns" }, si), h("div", { class: "btns" }, fp, ca), msg));
+    h("div", { class: "btns" }, si), h("div", { class: "btns" }, fp, ca), h("div", { class: "btns" }, btn("I have an invite code", () => viewClaim())), msg));
 }
 function viewNotOrganiser() {
   show(h("div", { class: "card" }, h("h2", { text: "Not an organiser yet" }), h("p", { class: "lede", text: "You're signed in as " + sess.email + ", but this account hasn't been given organiser access. Ask the master organiser to add it, then reopen this app." }), h("div", { class: "btns" }, btn("Sign out", signOut), btn("Check again", () => boot()))));
@@ -489,6 +505,9 @@ function viewHome() {
   { const un = h("input", { id: "an", type: "text", autocomplete: "off", autocapitalize: "none", value: ME.username || "", placeholder: "e.g. nathan" }), mm = h("p", { class: "msg", role: "status" });
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Your admin name" }), h("p", { class: "lede", text: "Shown in amber at the top of the app as " + adminLabel() + "." }), h("div", { class: "fld" }, h("label", { for: "an", text: "Name (letters, numbers, _)" }), un),
       h("div", { class: "btns" }, btn("Save name", async () => { const v = un.value.trim().toLowerCase(); try { await rpc("club_set_my_username", { p_username: v }); ME.username = v; setWho(); mm.textContent = "Saved."; mm.className = "msg ok"; } catch (x) { mm.textContent = x.message; mm.className = "msg bad"; } })), mm)); }
+  { const pw = h("input", { id: "cpw", type: "password", autocomplete: "new-password" }), pm = h("p", { class: "msg", role: "status" });
+    nodes.push(h("div", { class: "card" }, h("h2", { text: "Change password" }), h("div", { class: "fld" }, h("label", { for: "cpw", text: "New password (8+ characters)" }), pw),
+      h("div", { class: "btns" }, btn("Save password", async () => { if (pw.value.length < 8) { pm.textContent = "Use at least 8 characters."; pm.className = "msg bad"; return; } try { await authFetch("/user", { password: pw.value }, await freshToken(), "PUT"); pw.value = ""; pm.textContent = "Password changed."; pm.className = "msg ok"; } catch (x) { pm.textContent = x.message; pm.className = "msg bad"; } })), pm)); }
   nodes.push(h("div", { class: "card" }, h("h2", { text: "This app" }), h("div", { class: "kv" }, h("span", { text: "Admin app version" }), h("span", { text: APP_VERSION })), h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: ME.email + " (" + ME.role + ")" })),
     h("div", { class: "btns" }, h("a", { class: "btn", href: MEMBER_URL, text: "Open the member app" }), btn("Check for updates", checkUpdate), btn("Sign out", signOut)), h("p", { class: "numline", id: "up", role: "status" })));
   show(...nodes);
@@ -530,6 +549,17 @@ function viewMembers() {
       const u = $("#mu").value.trim().toLowerCase().replace(/^m\./, ""); if (!u) { mm.textContent = "Enter the member's username."; mm.className = "msg bad"; return; }
       try { const t = await freshToken(); const r = await fetch(SB_URL + "/functions/v1/member-auth", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "admin_reset", username: u, password: $("#mpw").value, pin: $("#mpin").value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't do that."); mm.textContent = "Done for " + u + "."; mm.className = "msg ok"; $("#mpw").value = ""; $("#mpin").value = ""; } catch (x) { mm.textContent = x.message; mm.className = "msg bad"; }
     })), mm)); }
+function invCard() {
+  const em = h("input", { id: "ie", type: "email", autocapitalize: "none", autocomplete: "off", placeholder: "their@email.com" }), role = h("select", { id: "ir" }, h("option", { value: "editor", text: "Editor" }), h("option", { value: "master", text: "Master" }));
+  const box = h("div"), msg = h("p", { class: "msg", role: "status" });
+  const go = btn("Create invite code", async () => {
+    box.replaceChildren(); msg.textContent = ""; msg.className = "msg";
+    try { const j = await fnAdmin({ action: "invite_create", email: em.value, role: role.value }, await freshToken());
+      box.replaceChildren(h("div", { class: "codebox" }, h("b", { text: j.code })), h("p", { class: "lede", text: "Give them this code and the email " + em.value.trim().toLowerCase() + ", then ask them to open the admin app and tap I have an invite code. It works once and runs out in 24 hours. This is the only time it's shown." }));
+    } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } });
+  return h("div", { class: "card" }, h("h2", { text: "Invite without email" }), h("p", { class: "lede", text: "Nothing is emailed. You give them a one-time code yourself, and they choose their own password." }),
+    h("div", { class: "fld" }, h("label", { for: "ie", text: "Their email" }), em), h("div", { class: "fld" }, h("label", { for: "ir", text: "Role" }), role), h("div", { class: "btns" }, go), box, msg);
+}
 async function viewTeam() {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Team" }), h("p", { class: "lede", text: "Loading…" }));
   let rows; try { rows = await api("/rest/v1/club_admins?select=user_id,email,role&order=email"); } catch (x) { app().append(h("p", { class: "msg bad", text: x.message })); return; }
@@ -540,7 +570,7 @@ async function viewTeam() {
   const add = h("div", { class: "card" }, h("h2", { text: "Add someone" }), h("p", { class: "lede", text: "They need to create an account first: open this app, tap Create account, and confirm the email. Then add them here." }),
     h("div", { class: "fld" }, h("label", { for: "ae", text: "Their email" }), em), h("div", { class: "fld" }, h("label", { for: "ar", text: "Role" }), role),
     h("div", { class: "btns" }, btn("Give access", async () => { try { await rpc("club_add_admin", { p_email: em.value, p_role: role.value }); flash = { ok: true, text: "Access given." }; viewTeam(); } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } }, "primary")), msg);
-  show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Team" }), fl, list, add);
+  show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Team" }), fl, list, invCard(), add);
 }
 async function viewHistory() {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Version history" }), h("p", { class: "lede", text: "Loading…" }));
