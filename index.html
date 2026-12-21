@@ -154,7 +154,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -469,7 +469,7 @@ function handleAuthHash() {
   history.replaceState(null, "", location.pathname + location.search + "#home");
   setTimeout(openSettings, 0);
 }
-const fld = (id, label, type, ac) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, type, autocomplete: ac, autocapitalize: "none", spellcheck: "false" }));
+const fld = (id, label, type, ac) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, name: type === "password" ? (ac === "new-password" ? "new-password" : "password") : (ac === "username" ? "username" : id), type, autocomplete: ac, autocapitalize: "none", spellcheck: "false" }));
 const say = (text, ok) => { const m = $("#set-msg"); if (m) { m.textContent = text; m.className = "msg " + (ok ? "ok" : "bad"); } };
 async function checkUpdate(btn, out) {
   btn.disabled = true; out.textContent = "Checking…";
@@ -504,7 +504,7 @@ async function renderSettings() {
   const form = (kids, onsub) => { const f = h("form", { novalidate: "novalidate" }, ...kids); f.addEventListener("submit", ev => { ev.preventDefault(); onsub(); }); return f; };
   const sub = (t, cls) => h("button", { class: "btn " + (cls || "primary"), type: "submit", text: t });
   const link = (t, m) => { const b = h("button", { class: "btn", type: "button", text: t }); b.addEventListener("click", () => { acct.mode = m; renderSettings(); }); return b; };
-  const pinFld = (id, label) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, type: "password", inputmode: "numeric", maxlength: "4", pattern: "[0-9]*", autocomplete: "off" }));
+  const pinFld = (id, label) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, name: "pin-" + id, type: "text", inputmode: "numeric", maxlength: "4", pattern: "[0-9]*", autocomplete: "off", autocapitalize: "none", spellcheck: "false", style: "-webkit-text-security:disc;text-security:disc" }));
   if (sess && await freshToken()) {
     const orgAcct = !isMemberEmail(sess.email), role = orgAcct ? await myRole() : null;
     await updateWho();
