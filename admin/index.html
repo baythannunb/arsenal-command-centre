@@ -281,7 +281,7 @@ html{background:var(--bg)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.4.2";
+<script>const APP_VERSION = "2.5.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -785,6 +785,21 @@ function postCard() {
   }
   return card;
 }
+let META = null;
+async function metaStatus() {
+  if (META) return META;
+  try { const t = await freshToken(); const r = await fetch(SB_URL + "/functions/v1/meta-post", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ action: "status" }) }); const j = await r.json(); META = r.ok ? j : { ok: false }; } catch (e) { META = { ok: false }; }
+  return META;
+}
+async function socialPublish(post) {
+  try {
+    const r = await fetch(SB_URL + "/functions/v1/meta-post", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "publish", post_id: post.id }) });
+    const j = await r.json(); if (!r.ok || j.error) return "Facebook and Instagram: " + (j.error || "something went wrong") + ".";
+    if (j.skipped) return "";
+    const bits = []; if (post.to_fb) bits.push(j.fb ? "Facebook: posted." : "Facebook: not posted."); if (post.to_ig) bits.push(j.ig ? "Instagram: posted." : "Instagram: not posted.");
+    return bits.join(" ") + ((j.notes || []).length ? " " + j.notes.join(" ") : "");
+  } catch (e) { return "Facebook and Instagram: couldn't reach them just now."; }
+}
 function viewPost() {
   let kind = null, file = null, previewUrl = null, busy = false;
   const root = h("div");
@@ -794,8 +809,8 @@ function viewPost() {
     if (!kind) {
       rc(fl, h("p", { class: "hint", text: "What kind of post is it?" }),
         h("div", { class: "tiles" },
-          h("button", { class: "tile", type: "button" }, h("b", { text: "Session update" }), h("span", { text: "Updates the app's Home screen, copies your text and opens WhatsApp. Will also post to Facebook and Instagram once they are connected." })),
-          h("button", { class: "tile", type: "button" }, h("b", { text: "General post" }), h("span", { text: "For Facebook and Instagram only, not the app or WhatsApp. Saved for now until they are connected." }))));
+          h("button", { class: "tile", type: "button" }, h("b", { text: "Session update" }), h("span", { text: "Updates the app's Home screen, copies your text and opens WhatsApp. Can also post to Facebook and Instagram." })),
+          h("button", { class: "tile", type: "button" }, h("b", { text: "General post" }), h("span", { text: "For Facebook and Instagram only, not the app or WhatsApp." }))));
       const t = $$(".tile", root); t[0].addEventListener("click", () => { kind = "session"; draw(); }); t[1].addEventListener("click", () => { kind = "general"; draw(); });
       return;
     }
@@ -809,8 +824,18 @@ function viewPost() {
       previewUrl = URL.createObjectURL(file);
       prev.append(file.type.startsWith("video/") ? h("video", { src: previewUrl, controls: "", playsinline: "", preload: "metadata" }) : h("img", { src: previewUrl, alt: "Chosen picture" }));
     });
-    const dests = (kind === "session" ? [["app", "The app (Home screen update)"], ["wa", "WhatsApp (copies your text, then opens WhatsApp)"], ["fb", "Facebook (not connected yet, skipped for now)"], ["ig", "Instagram (not connected yet, skipped for now)"]]
-      : [["fb", "Facebook (not connected yet, saved for later)"], ["ig", "Instagram (not connected yet, saved for later)"]]).map(([k, label]) => {
+    const applyMeta = () => {
+      if (!META) return;
+      [["fb", "Facebook", META.page], ["ig", "Instagram", META.ig ? "@" + META.ig : null]].forEach(([k, name, who]) => {
+        const cb = $("#d_" + k, root), lb = $('label[for="d_' + k + '"]', root); if (!cb || !lb) return;
+        const ok = META.ok && who;
+        lb.replaceChildren(cb, " " + name + (ok ? " (" + who + ")" : META.ok ? " (not linked)" : " (not connected)") + (k === "ig" && ok ? ", needs a picture or video" : ""));
+        if (!ok) { cb.checked = false; cb.disabled = true; }
+      });
+    };
+    setTimeout(() => { if (META) applyMeta(); else metaStatus().then(applyMeta); }, 0);
+    const dests = (kind === "session" ? [["app", "The app (Home screen update)"], ["wa", "WhatsApp (copies your text, then opens WhatsApp)"], ["fb", "Facebook"], ["ig", "Instagram (needs a picture or video)"]]
+      : [["fb", "Facebook"], ["ig", "Instagram (needs a picture or video)"]]).map(([k, label]) => {
       const cb = h("input", { type: "checkbox", id: "d_" + k, checked: "" });
       return { k, cb, row: h("label", { class: "chk", for: "d_" + k }, cb, " " + label) };
     });
@@ -844,7 +869,7 @@ function viewPost() {
         const res = await rpc("club_post_create", { p_kind: kind, p_body: text, p_media_path: path, p_media_type: type, p_publish_at: at ? at.toISOString() : null, p_to_app: kind === "session" ? !!on.app : true, p_to_wa: kind === "session" ? !!on.wa : false, p_to_fb: !!on.fb, p_to_ig: !!on.ig });
         for (const old of (res.delete || [])) { try { const t = await freshToken(); await fetch(SB_URL + "/storage/v1/object/club-media/" + old, { method: "DELETE", headers: { apikey: SB_KEY, Authorization: "Bearer " + t } }); } catch (e) {} }
         try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); } catch (e) {}
-        const post = { id: res.id, kind, to_wa: kind === "session" && !!on.wa, to_app: kind === "session" ? !!on.app : false, body: text, media_path: path, media_type: type, publish_at: (at || new Date()).toISOString() };
+        const post = { id: res.id, kind, to_fb: !!on.fb, to_ig: !!on.ig, to_wa: kind === "session" && !!on.wa, to_app: kind === "session" ? !!on.app : false, body: text, media_path: path, media_type: type, publish_at: (at || new Date()).toISOString() };
         done(post, shareFile, !!at);
       } catch (x) { busy = false; go.disabled = false; msg.textContent = x.message; msg.className = "msg bad"; }
     });
@@ -863,16 +888,18 @@ function viewPost() {
     const actions = h("div", { class: "btns" });
     const card = h("div", { class: "card" }, h("h2", { text: scheduled ? "Scheduled" : "Posted" }), out, actions);
     root.replaceChildren(card);
-    if (post.kind === "general") { out.textContent = scheduled ? "Saved. It's set for " + fmtDate(post.publish_at) + "." : "Saved. Instagram and Facebook aren't connected yet, so nothing has been sent out."; }
-    else if (scheduled) { out.textContent = "Scheduled for " + fmtDate(post.publish_at) + ". " + (post.to_app ? "It will appear in the app then. " : "") + (post.to_wa ? "When it's due, a Send to WhatsApp button will show on the main screen." : ""); }
+    const soc = (!scheduled && (post.to_fb || post.to_ig)) ? socialPublish(post) : Promise.resolve("");
+    if (post.kind === "general") { out.textContent = scheduled ? "Saved. It's set for " + fmtDate(post.publish_at) + ". It will go to Facebook and Instagram then." : "Posting to Facebook and Instagram…"; }
+    else if (scheduled) { out.textContent = "Scheduled for " + fmtDate(post.publish_at) + ". " + (post.to_app ? "It will appear in the app then. " : "") + (post.to_wa ? "When it's due, a Send to WhatsApp button will show on the main screen. " : "") + (post.to_fb || post.to_ig ? "It will go to Facebook and Instagram then." : ""); }
     else if (!post.to_wa) { out.textContent = post.to_app ? "Posted to the app. WhatsApp was not ticked, so nothing was sent there." : "Saved. Nothing was ticked that is connected yet."; }
     else {
       out.textContent = (post.to_app ? "Posted to the app. " : "") + "Text copied. Opening WhatsApp…";
       const r = await shareWhatsApp(post, shareFile).catch(() => "failed");
-      if (r === "shared" || r === "text") { await markSent(post.id); out.textContent = r === "text" ? "Posted to the app. WhatsApp can't take the picture from here, so only the text was sent over. Add the picture in WhatsApp if you want it." : "Posted to the app. Text copied and WhatsApp opened. Facebook and Instagram aren't connected yet, so nothing went there."; }
+      if (r === "shared" || r === "text") { await markSent(post.id); out.textContent = r === "text" ? "Posted to the app. WhatsApp can't take the picture from here, so only the text was sent over. Add the picture in WhatsApp if you want it." : "Posted to the app. Text copied and WhatsApp opened."; }
       else out.textContent = "Posted to the app. Your text is copied. Tap below to open WhatsApp.";
       if (r !== "shared" && r !== "text") actions.append(btn("Send to WhatsApp", async () => { const r2 = await shareWhatsApp(post, shareFile); if (r2 !== "cancelled") { await markSent(post.id); out.textContent = "Sent to WhatsApp."; } }, "primary"));
     }
+    { const s = await soc; if (s) out.textContent = post.kind === "general" ? s : (out.textContent + " " + s).trim(); else if (post.kind === "general" && !scheduled) out.textContent = "Saved."; }
     actions.append(h("a", { class: "btn", href: "#home", text: "Done" }), btn("Another post", () => { kind = null; file = null; busy = false; draw(); }));
   }
   draw();
@@ -884,7 +911,7 @@ function shrinkImage(f) {
     img.onload = () => {
       URL.revokeObjectURL(u);
       const max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height));
-      if (sc === 1 && f.size < 1.5 * 1024 * 1024) return resolve(f);
+      if (sc === 1 && f.size < 1.5 * 1024 * 1024 && f.type === "image/jpeg") return resolve(f);
       const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       c.toBlob(b => resolve(b ? new File([b], "post.jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.85);
