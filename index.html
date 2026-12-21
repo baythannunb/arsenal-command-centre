@@ -236,7 +236,7 @@ html[data-theme=light] #welcome{background-image:none}
 
 <script>
 
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.4.1";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -872,6 +872,7 @@ function pushCard(kind, types, call) {
   async function applyUpdate(b) {
     b.disabled = true; b.textContent = "Updating…";
     try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(x => !/\/n\/$/.test(x.scope)).map(x => x.unregister())); for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    try { await fetch(location.pathname, { cache: "reload" }); await fetch("version.json?t=" + Date.now(), { cache: "reload" }); } catch (e) {}
     location.reload();
   }
   async function check() {
