@@ -156,6 +156,7 @@ details.li summary{cursor:pointer;padding:12px 0;font-weight:700}
 .state.warn{color:var(--amber);font-weight:700}
 .ver{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .ver:first-child{border-top:0}
+#who{text-transform:none;letter-spacing:.02em}
 .tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);padding:2px 7px;border-radius:2px;margin-left:8px}
 body{padding-bottom:30px}
 
@@ -199,10 +200,9 @@ input[type=file]{width:100%;color:var(--mute)}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag">Admin</span></div></header>
+<header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>
-const APP_VERSION = "1.5.0";
+<script>const APP_VERSION = "1.6.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -280,9 +280,12 @@ async function loadAll() {
   try { MSGS = await api("/rest/v1/club_messages?select=*&order=created_at.desc&limit=100"); } catch (e) { MSGS = []; }
   PUB = {}; PUBVER = 0; p.forEach(r => { PUB[r.key] = r.data; PUBVER = Math.max(PUBVER, r.version | 0); });
 }
+const adminLabel = () => ME ? "admin." + (ME.username || (ME.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "")) : "Admin";
+function setWho() { const w = $("#who"); if (w) w.textContent = ME ? adminLabel() : "Admin"; }
 async function loadRole() {
-  const rows = await api("/rest/v1/club_admins?select=role&user_id=eq." + sess.sub);
-  ME = rows.length ? { role: rows[0].role, email: sess.email } : null;
+  const rows = await api("/rest/v1/club_admins?select=role,username&user_id=eq." + sess.sub);
+  ME = rows.length ? { role: rows[0].role, email: sess.email, username: rows[0].username || null } : null;
+  setWho();
 }
 
 /* ---------- field builders ---------- */
@@ -347,7 +350,7 @@ function listField(f, obj, ctx) {
 /* ---------- the screens (each one edits one or more content blocks) ---------- */
 const CARD_NAMES = { next: "Next session card", this_week: "This week card", notices: "Notices card", coming: "Thinking of coming?", mate: "Check on a mate", share: "Spread the word" };
 const TAB_NAMES = { "home": "Home", "first-night": "First night", "tools": "Tools", "check-in": "Check-in", "help": "Help" };
-const FEATURE_NAMES = { share_button: "Share button on Home", checkin_note: "Privacy note on the Check-in page", low_mood_nudge: "Gentle nudge after a low check-in", social_buttons: "Social and donate buttons", install_hint: "Add-to-home-screen tip in Settings", version_footer: "Version number in the page footer", draft_labels: "'Sample' labels on wording not yet checked" };
+const FEATURE_NAMES = { share_button: "Share button on Home", checkin_note: "Privacy note on the Check-in page", low_mood_nudge: "Gentle nudge after a low check-in", social_buttons: "Social and donate buttons", install_hint: "Add-to-home-screen tip in Settings", version_footer: "Version number in the page footer", draft_labels: "'Sample' labels on wording not yet checked", require_signin: "Members must sign in (Help, next session and directions stay open)" };
 const linkErr = v => v && !isUrl(v) ? "Links must start with https://" : null;
 
 const SCREENS = [
@@ -478,6 +481,10 @@ function viewHome() {
   nodes.push(h("h2", { class: "sec", text: "What do you want to change?" }), h("p", { class: "hint", text: "An amber square on a tile means saved but not published yet." }));
   nodes.push(h("div", { class: "tiles" }, visible().map(s => h("a", { class: "tile", href: "#s/" + s.id }, h("b", { text: s.title }), h("span", { text: s.desc }), screenChanged(s) ? h("i", { class: "chg", title: "Saved, not published yet", "aria-label": "Saved, not published yet" }) : null))));
   if (ME.role === "master") nodes.push(h("div", { class: "tiles" }, h("a", { class: "tile", href: "#team" }, h("b", { text: "Team" }), h("span", { text: "Who can edit, and what they can do" })), h("a", { class: "tile", href: "#history" }, h("b", { text: "Version history" }), h("span", { text: "Look back and restore an earlier version" }))));
+  nodes.push(h("div", { class: "tiles" }, h("a", { class: "tile", href: "#members" }, h("b", { text: "Members" }), h("span", { text: "Reset a member's password or PIN, or unlock them" }))));
+  { const un = h("input", { id: "an", type: "text", autocomplete: "off", autocapitalize: "none", value: ME.username || "", placeholder: "e.g. nathan" }), mm = h("p", { class: "msg", role: "status" });
+    nodes.push(h("div", { class: "card" }, h("h2", { text: "Your admin name" }), h("p", { class: "lede", text: "Shown in amber at the top of the app as " + adminLabel() + "." }), h("div", { class: "fld" }, h("label", { for: "an", text: "Name (letters, numbers, _)" }), un),
+      h("div", { class: "btns" }, btn("Save name", async () => { const v = un.value.trim().toLowerCase(); try { await rpc("club_set_my_username", { p_username: v }); ME.username = v; setWho(); mm.textContent = "Saved."; mm.className = "msg ok"; } catch (x) { mm.textContent = x.message; mm.className = "msg bad"; } })), mm)); }
   nodes.push(h("div", { class: "card" }, h("h2", { text: "This app" }), h("div", { class: "kv" }, h("span", { text: "Admin app version" }), h("span", { text: APP_VERSION })), h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: ME.email + " (" + ME.role + ")" })),
     h("div", { class: "btns" }, h("a", { class: "btn", href: MEMBER_URL, text: "Open the member app" }), btn("Check for updates", checkUpdate), btn("Sign out", signOut)), h("p", { class: "numline", id: "up", role: "status" })));
   show(...nodes);
@@ -509,6 +516,16 @@ function viewScreen(id) {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: sc.title }), fl, ...body,
     h("div", { class: "savebar" }, h("span", { id: "state", class: "state", text: "Saved" }), h("div", { class: "btns", style: "margin:0" }, btn("Preview", () => openPreview()), save)), msg);
 }
+function viewMembers() {
+  const mm = h("p", { class: "msg", role: "status" });
+  const f = (id, label, type, ph) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, type, autocomplete: "off", autocapitalize: "none", placeholder: ph || "", inputmode: id === "mpin" ? "numeric" : undefined, maxlength: id === "mpin" ? "4" : undefined }));
+  show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("div", { class: "card" }, h("h2", { text: "Members" }),
+    h("p", { class: "lede", text: "For a member who has forgotten both their password and PIN. Enter their username, then a temporary password and/or a new PIN. Leave one blank to keep it. This also unlocks them. Tell them in person or by message, and ask them to change it." }),
+    f("mu", "Member username", "text", "e.g. sam_1"), f("mpw", "New temporary password (optional, 8+ characters)", "text"), f("mpin", "New 4-digit PIN (optional)", "text"),
+    h("div", { class: "btns" }, btn("Reset / unlock", async () => {
+      const u = $("#mu").value.trim().toLowerCase().replace(/^m\./, ""); if (!u) { mm.textContent = "Enter the member's username."; mm.className = "msg bad"; return; }
+      try { const t = await freshToken(); const r = await fetch(SB_URL + "/functions/v1/member-auth", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action: "admin_reset", username: u, password: $("#mpw").value, pin: $("#mpin").value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Couldn't do that."); mm.textContent = "Done for " + u + "."; mm.className = "msg ok"; $("#mpw").value = ""; $("#mpin").value = ""; } catch (x) { mm.textContent = x.message; mm.className = "msg bad"; }
+    })), mm)); }
 async function viewTeam() {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Team" }), h("p", { class: "lede", text: "Loading…" }));
   let rows; try { rows = await api("/rest/v1/club_admins?select=user_id,email,role&order=email"); } catch (x) { app().append(h("p", { class: "msg bad", text: x.message })); return; }
@@ -746,6 +763,7 @@ function render() {
   if (hs.startsWith("s/")) viewScreen(hs.slice(2));
   else if (hs === "post") viewPost();
   else if (hs === "inbox") viewInbox();
+  else if (hs === "members") viewMembers();
   else if (hs === "team" && ME.role === "master") viewTeam();
   else if (hs === "history" && ME.role === "master") viewHistory();
   else viewHome();
@@ -795,7 +813,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
   check(); setInterval(check, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
 })();
-
 </script>
 </body>
 </html>

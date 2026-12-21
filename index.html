@@ -120,6 +120,8 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .fld{margin-top:12px}
 .fld label{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}
 .fld input{width:100%;min-height:46px;border-radius:2px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:0 12px;font:inherit}
+.brand .who{color:var(--accent);font-weight:700}.brand .who.adm{color:var(--amber)}.who[hidden]{display:none}
+.codebox{margin:12px 0;padding:14px;border:1px solid var(--accent);border-radius:2px;background:var(--card2);text-align:center}.codebox b{display:block;font-family:var(--head);font-weight:400;font-size:34px;letter-spacing:.14em;color:var(--text)}
 .msg{margin:12px 0 0;font-size:15px}
 .msg.ok{color:var(--good)} .msg.bad{color:var(--alert)}
 .lock{overflow:hidden}
@@ -134,7 +136,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
     <button class="gear" id="gear" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
     <a class="brand" href="#home" id="brand-link" aria-label="Home">
       <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--accent)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--accent)"/></svg>
-      <div><b id="br-name">Mentality Men's Club</b><span id="br-tag"></span></div>
+      <div><b id="br-name">Mentality Men's Club</b><span id="br-tag"></span><span class="who" id="br-who" hidden></span></div>
     </a>
     <a class="sos" href="#help">Need help now</a>
   </div>
@@ -152,11 +154,11 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.6.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
-const DEFAULT = {"brand":{"name":"Mentality Men's Club","tagline":"Rayleigh · Every Tuesday"},"session":{"day":2,"start":"20:00","end":"21:30","venue":"Equal People Performing Arts","address":"29 Brook Road, Rayleigh, SS6 7XJ","phone":"07507 483430","whatsapp":"447507483430","chips":["Free","Men 18+","No booking","No need to talk"],"pause":null},"this_week":{"sample":true,"title":"Pressure, and where it comes from","blurb":"An open chat about the pressure we put on ourselves, and what actually helps."},"notices":{"items":[]},"home":{"cards":[{"id":"next","on":true},{"id":"this_week","on":true},{"id":"notices","on":true},{"id":"coming","on":true},{"id":"mate","on":true},{"id":"share","on":true}],"coming":{"title":"Thinking of coming?","body":"You don't need to book, and you don't have to say anything. Plenty of lads just sit with a brew the first time. Message first if that feels easier."},"mate":{"title":"Check on a mate","intro":"Noticed someone's gone quiet? You don't need the right words.","tips":[{"id":"moment","head":"Pick your moment.","body":"Side by side (a drive, a walk, a pint) is often easier than face to face."},{"id":"ask","head":"Ask plainly.","body":"\"You've seemed quieter lately. How are you really doing?\""},{"id":"listen","head":"Listen, don't fix.","body":"Let it be awkward for a bit. Just being asked matters."},{"id":"direct","head":"If suicide comes up, ask directly.","body":"Asking doesn't put the idea in someone's head. Stay with them and get help: 999 if they're in immediate danger, or Samaritans on 116 123."}]},"share":{"title":"Spread the word","body":"Know a man who could use a Tuesday night out of his head?","message":"Mentality Men's Club: free peer support for men in Rayleigh. {day}s, {start}–{end}, {venue}. No booking, no need to talk, just turn up. {link}"}},"first_night":{"sample":true,"intro":"Walking into a room of strangers is the hard bit. Here's how it works, so there are no surprises.","steps":[{"id":"before","title":"Before you come","body":"It's free, with no membership and no booking. If you'd like to ask something first, message or call the organisers. Come as you are."},{"id":"there","title":"Getting there","body":"We meet at {venue}, {address}, on {day} evenings, {start} to {end}. Use the directions button on Home to open it in your maps app."},{"id":"evening","title":"During the evening","body":"Some nights have a topic or an activity, others are more relaxed. You can join in, or just listen.\nThere's tea and snacks, and donations are welcome but never expected."},{"id":"after","title":"After","body":"Leave when you like. Come back next week, or don't. There's no obligation either way."}],"worries":[{"id":"talk","q":"Do I have to talk?","a":"No. You never have to speak, and nobody will put you on the spot."},{"id":"therapy","q":"Is this therapy?","a":"No. It's a peer group: men looking out for each other. It isn't a replacement for professional support, and if you need that, the Help page can point you to it."},{"id":"private","q":"Is it confidential?","a":"Yes. What's said in the room stays in the room. That's one of the group's ground rules, alongside no judgement."},{"id":"where","q":"I don't live in Rayleigh.","a":"That's fine. Any man aged 18 or over is welcome."}]},"tools":{"breathing":{"on":true,"title":"Box breathing","body":"In for 4, hold for 4, out for 4, hold for 4. A minute or two is plenty.","seconds":{"in":4,"hold1":4,"out":4,"hold2":4}},"grounding":{"on":true,"title":"5-4-3-2-1 grounding","body":"Pulls your attention out of your head and into the room.","steps":["Things you can see","Things you can feel","Things you can hear","Things you can smell","Thing you can taste"],"done":"Nicely done. Take one slow breath."},"starters":{"on":true,"title":"Something to talk about","body":"Conversation starters for a mate, or for yourself on a walk."}},"prompts":{"items":[{"id":"p1","text":"What's been weighing on you this week?"},{"id":"p2","text":"What's something you've done lately that you're quietly proud of?"},{"id":"p3","text":"Who do you go to when things get heavy?"},{"id":"p4","text":"What did you learn growing up about showing how you feel?"},{"id":"p5","text":"What would you tell a mate who was in your shoes right now?"},{"id":"p6","text":"What does a good day look like for you at the moment?"},{"id":"p7","text":"When did you last properly switch off, and what helped?"},{"id":"p8","text":"What's one small thing that would make next week easier?"},{"id":"p9","text":"What's the pressure you put on yourself that nobody else sees?"},{"id":"p10","text":"What's something you wish people asked you more often?"}]},"helplines":{"intro":"Reaching out is a strong move, not a weak one. Pick whatever feels doable.","items":[{"id":"999","name":"In immediate danger, or about to harm yourself?","blurb":"Call 999 now, or go to your nearest A&E.","number":"999","tel":"999","urgent":true,"checked":null},{"id":"samaritans","name":"Samaritans","blurb":"Free, any time, day or night. You don't have to be suicidal to call.","number":"116 123","tel":"116123","checked":null},{"id":"calm","name":"CALM","blurb":"Campaign Against Living Miserably, for men. Phone or webchat, 5pm to midnight.","number":"0800 58 58 58","tel":"0800585858","checked":null},{"id":"nhs111","name":"NHS 111","blurb":"For urgent help that isn't an emergency. Ask for the mental health option if you're offered it.","number":"111","tel":"111","checked":null},{"id":"mind","name":"Mind","blurb":"Information and advice on mental health, and where to find support near you.","url":"https://www.mind.org.uk","label":"mind.org.uk","checked":null},{"id":"group","name":"The group","blurb":"Not a crisis line, but real people who'll answer. Call, text or WhatsApp {phone}.","tel":"{phone}","checked":null}]},"links":{"website":"https://www.mentalitymensclub.co.uk","instagram":"","facebook":"","donate":""},"footer":{"lines":["Mentality Men's Club C.I.C. is a peer support group, not therapy, and this app isn't an emergency service.","No accounts and no tracking. What you save on the check-in page stays on your phone."]},"nav":{"tabs":[{"id":"home","label":"Home","on":true},{"id":"first-night","label":"First night","on":true},{"id":"tools","label":"Tools","on":true},{"id":"check-in","label":"Check-in","on":true},{"id":"help","label":"Help","on":true,"locked":true}]},"features":{"share_button":true,"checkin_note":true,"low_mood_nudge":true,"social_buttons":true,"install_hint":true,"version_footer":true,"draft_labels":true}};
+const DEFAULT = {"brand":{"name":"Mentality Men's Club","tagline":"Rayleigh · Every Tuesday"},"session":{"day":2,"start":"20:00","end":"21:30","venue":"Equal People Performing Arts","address":"29 Brook Road, Rayleigh, SS6 7XJ","phone":"07507 483430","whatsapp":"447507483430","chips":["Free","Men 18+","No booking","No need to talk"],"pause":null},"this_week":{"sample":true,"title":"Pressure, and where it comes from","blurb":"An open chat about the pressure we put on ourselves, and what actually helps."},"notices":{"items":[]},"home":{"cards":[{"id":"next","on":true},{"id":"this_week","on":true},{"id":"notices","on":true},{"id":"coming","on":true},{"id":"mate","on":true},{"id":"share","on":true}],"coming":{"title":"Thinking of coming?","body":"You don't need to book, and you don't have to say anything. Plenty of lads just sit with a brew the first time. Message first if that feels easier."},"mate":{"title":"Check on a mate","intro":"Noticed someone's gone quiet? You don't need the right words.","tips":[{"id":"moment","head":"Pick your moment.","body":"Side by side (a drive, a walk, a pint) is often easier than face to face."},{"id":"ask","head":"Ask plainly.","body":"\"You've seemed quieter lately. How are you really doing?\""},{"id":"listen","head":"Listen, don't fix.","body":"Let it be awkward for a bit. Just being asked matters."},{"id":"direct","head":"If suicide comes up, ask directly.","body":"Asking doesn't put the idea in someone's head. Stay with them and get help: 999 if they're in immediate danger, or Samaritans on 116 123."}]},"share":{"title":"Spread the word","body":"Know a man who could use a Tuesday night out of his head?","message":"Mentality Men's Club: free peer support for men in Rayleigh. {day}s, {start}–{end}, {venue}. No booking, no need to talk, just turn up. {link}"}},"first_night":{"sample":true,"intro":"Walking into a room of strangers is the hard bit. Here's how it works, so there are no surprises.","steps":[{"id":"before","title":"Before you come","body":"It's free, with no membership and no booking. If you'd like to ask something first, message or call the organisers. Come as you are."},{"id":"there","title":"Getting there","body":"We meet at {venue}, {address}, on {day} evenings, {start} to {end}. Use the directions button on Home to open it in your maps app."},{"id":"evening","title":"During the evening","body":"Some nights have a topic or an activity, others are more relaxed. You can join in, or just listen.\nThere's tea and snacks, and donations are welcome but never expected."},{"id":"after","title":"After","body":"Leave when you like. Come back next week, or don't. There's no obligation either way."}],"worries":[{"id":"talk","q":"Do I have to talk?","a":"No. You never have to speak, and nobody will put you on the spot."},{"id":"therapy","q":"Is this therapy?","a":"No. It's a peer group: men looking out for each other. It isn't a replacement for professional support, and if you need that, the Help page can point you to it."},{"id":"private","q":"Is it confidential?","a":"Yes. What's said in the room stays in the room. That's one of the group's ground rules, alongside no judgement."},{"id":"where","q":"I don't live in Rayleigh.","a":"That's fine. Any man aged 18 or over is welcome."}]},"tools":{"breathing":{"on":true,"title":"Box breathing","body":"In for 4, hold for 4, out for 4, hold for 4. A minute or two is plenty.","seconds":{"in":4,"hold1":4,"out":4,"hold2":4}},"grounding":{"on":true,"title":"5-4-3-2-1 grounding","body":"Pulls your attention out of your head and into the room.","steps":["Things you can see","Things you can feel","Things you can hear","Things you can smell","Thing you can taste"],"done":"Nicely done. Take one slow breath."},"starters":{"on":true,"title":"Something to talk about","body":"Conversation starters for a mate, or for yourself on a walk."}},"prompts":{"items":[{"id":"p1","text":"What's been weighing on you this week?"},{"id":"p2","text":"What's something you've done lately that you're quietly proud of?"},{"id":"p3","text":"Who do you go to when things get heavy?"},{"id":"p4","text":"What did you learn growing up about showing how you feel?"},{"id":"p5","text":"What would you tell a mate who was in your shoes right now?"},{"id":"p6","text":"What does a good day look like for you at the moment?"},{"id":"p7","text":"When did you last properly switch off, and what helped?"},{"id":"p8","text":"What's one small thing that would make next week easier?"},{"id":"p9","text":"What's the pressure you put on yourself that nobody else sees?"},{"id":"p10","text":"What's something you wish people asked you more often?"}]},"helplines":{"intro":"Reaching out is a strong move, not a weak one. Pick whatever feels doable.","items":[{"id":"999","name":"In immediate danger, or about to harm yourself?","blurb":"Call 999 now, or go to your nearest A&E.","number":"999","tel":"999","urgent":true,"checked":null},{"id":"samaritans","name":"Samaritans","blurb":"Free, any time, day or night. You don't have to be suicidal to call.","number":"116 123","tel":"116123","checked":null},{"id":"calm","name":"CALM","blurb":"Campaign Against Living Miserably, for men. Phone or webchat, 5pm to midnight.","number":"0800 58 58 58","tel":"0800585858","checked":null},{"id":"nhs111","name":"NHS 111","blurb":"For urgent help that isn't an emergency. Ask for the mental health option if you're offered it.","number":"111","tel":"111","checked":null},{"id":"mind","name":"Mind","blurb":"Information and advice on mental health, and where to find support near you.","url":"https://www.mind.org.uk","label":"mind.org.uk","checked":null},{"id":"group","name":"The group","blurb":"Not a crisis line, but real people who'll answer. Call, text or WhatsApp {phone}.","tel":"{phone}","checked":null}]},"links":{"website":"https://www.mentalitymensclub.co.uk","instagram":"","facebook":"","donate":""},"footer":{"lines":["Mentality Men's Club C.I.C. is a peer support group, not therapy, and this app isn't an emergency service.","No tracking. What you save on the check-in page stays on your phone."]},"nav":{"tabs":[{"id":"home","label":"Home","on":true},{"id":"first-night","label":"First night","on":true},{"id":"tools","label":"Tools","on":true},{"id":"check-in","label":"Check-in","on":true},{"id":"help","label":"Help","on":true,"locked":true}]},"features":{"share_button":true,"checkin_note":true,"low_mood_nudge":true,"social_buttons":true,"install_hint":true,"version_footer":true,"draft_labels":true,"require_signin":false}};
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -240,6 +242,7 @@ function route() {
   const ids = tabs().map(x => x.id);
   let id = (location.hash || "#home").slice(1);
   if (!VIEW_IDS.includes(id) || (!ids.includes(id) && id !== "help")) id = ids.includes("home") ? "home" : ids[0];
+  if (gateOn() && id !== "home" && id !== "help") $("#v-" + id).replaceChildren(gateCard());
   VIEW_IDS.forEach(v => { $("#v-" + v).hidden = v !== id; });
   $$(".nav a").forEach(a => a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (id !== "tools") stopBreathing();
@@ -407,13 +410,23 @@ async function authFetch(path, body, token, method) {
   return j;
 }
 const jwt = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return {}; } };
-let sess = store.get("mmc.session", null), authNotice = null, setMsg = null;
+const AUTH_EPOCH = 1; // raise this number to make everyone sign in again after a major change
+const MEMBER_FN = SB_URL + "/functions/v1/member-auth", MEMBER_DOMAIN = "members.mentalitymensclub.co.uk";
+const emailFor = u => u + "@" + MEMBER_DOMAIN;
+async function fnCall(body, token) {
+  const r = await fetch(MEMBER_FN, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json", Authorization: "Bearer " + (token || SB_KEY) }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+  return j;
+}
+let sess = store.get("mmc.session", null), authNotice = null, setMsg = null, adminName = null, sessRole = null;
+if (sess && (sess.epoch || 1) !== AUTH_EPOCH) { sess = null; store.del("mmc.session"); }
 function saveSess(j) {
   const tok = j.access_token || (sess && sess.access_token), c = jwt(tok);
-  sess = { access_token: tok, refresh_token: j.refresh_token || (sess && sess.refresh_token), expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || c.email || (sess && sess.email) || "", sub: c.sub || (sess && sess.sub) };
+  sess = { access_token: tok, refresh_token: j.refresh_token || (sess && sess.refresh_token), expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || c.email || (sess && sess.email) || "", sub: c.sub || (sess && sess.sub), epoch: AUTH_EPOCH };
   store.set("mmc.session", sess);
 }
-function dropSess() { sess = null; store.del("mmc.session"); }
+function dropSess() { sess = null; sessRole = null; adminName = null; store.del("mmc.session"); updateWho(); }
 async function freshToken() {
   if (!sess) return null;
   if (sess.expires_at - 60 > Date.now() / 1000) return sess.access_token;
@@ -423,10 +436,28 @@ async function freshToken() {
 async function myRole() {
   const t = await freshToken(); if (!t) return null;
   try {
-    const r = await fetch(SB_URL + "/rest/v1/club_admins?select=role&user_id=eq." + sess.sub, { headers: { apikey: SB_KEY, Authorization: "Bearer " + t } });
+    const r = await fetch(SB_URL + "/rest/v1/club_admins?select=role,username&user_id=eq." + sess.sub, { headers: { apikey: SB_KEY, Authorization: "Bearer " + t } });
     if (!r.ok) return undefined;
-    const rows = await r.json(); return rows.length ? rows[0].role : "none";
+    const rows = await r.json(); adminName = rows.length ? (rows[0].username || null) : null; return rows.length ? rows[0].role : "none";
   } catch (e) { return undefined; }
+}
+const isMemberEmail = e => (e || "").endsWith("@" + MEMBER_DOMAIN);
+const cleanName = e => ((e || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "")) || "member";
+async function updateWho() {
+  const el = $("#br-who"); if (!el) return;
+  if (PREVIEW || !sess) { el.hidden = true; return; }
+  let role = null;
+  if (!isMemberEmail(sess.email)) { role = await myRole(); sessRole = role; }
+  if (!sess) { el.hidden = true; return; }
+  const adm = role === "master" || role === "editor";
+  el.className = "who" + (adm ? " adm" : "");
+  el.textContent = adm ? "admin." + (adminName || cleanName(sess.email)) : "m." + cleanName(sess.email);
+  el.hidden = false;
+}
+const gateOn = () => !PREVIEW && C.features && C.features.require_signin === true && !sess;
+function gateCard() {
+  const b = h("button", { class: "btn primary", type: "button", text: "Sign in or create account" }); b.addEventListener("click", openSettings);
+  return h("div", { class: "card" }, h("h2", { text: "Sign in to continue" }), h("p", { class: "lede", text: "You only need to do this once on this phone. The Help page, the next session and how to find us are open to everyone." }), h("div", { class: "btns" }, b));
 }
 function handleAuthHash() {
   if (PREVIEW) return;
@@ -454,6 +485,7 @@ async function checkUpdate(btn, out) {
   } catch (e) { out.textContent = "Couldn't check. You may be offline."; }
   btn.disabled = false;
 }
+const acct = { mode: "in", user: "", code: null };
 async function renderSettings() {
   const body = $("#set-body"), cards = [];
   // App
@@ -464,41 +496,62 @@ async function renderSettings() {
     h("div", { class: "kv" }, h("span", { text: "Club content" }), h("span", { text: "version " + contentVersion })),
     h("div", { class: "btns" }, upBtn), upOut);
   if (F("install_hint")) app.append(h("p", { class: "numline", text: "To keep it on your phone: in your browser's menu choose Add to Home Screen." }));
-  // Organiser
-  const org = h("div", { class: "card" }, h("h2", { text: "Organiser" }));
+  // Account
+  const org = h("div", { class: "card" }, h("h2", { text: "Your account" }));
   if (authNotice && authNotice.startsWith("error:")) org.append(h("p", { class: "msg bad", text: authNotice.slice(6) }));
   if (authNotice === "confirmed") org.append(h("p", { class: "msg ok", text: "Email confirmed. You're signed in." }));
+  const finish = async () => { authNotice = null; acct.mode = "in"; await updateWho(); renderAll(); renderSettings(); };
+  const form = (kids, onsub) => { const f = h("form", { novalidate: "novalidate" }, ...kids); f.addEventListener("submit", ev => { ev.preventDefault(); onsub(); }); return f; };
+  const sub = (t, cls) => h("button", { class: "btn " + (cls || "primary"), type: "submit", text: t });
+  const link = (t, m) => { const b = h("button", { class: "btn", type: "button", text: t }); b.addEventListener("click", () => { acct.mode = m; renderSettings(); }); return b; };
+  const pinFld = (id, label) => h("div", { class: "fld" }, h("label", { for: id, text: label }), h("input", { id, type: "password", inputmode: "numeric", maxlength: "4", pattern: "[0-9]*", autocomplete: "off" }));
   if (sess && await freshToken()) {
-    const role = await myRole();
-    org.append(h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: sess.email })),
-      h("p", { class: "lede", style: "margin-top:8px", text: role === "master" ? "You are the master organiser." : role === "editor" ? "You are an editor." : role === "none" ? "This account isn't an organiser yet. Ask the master to add you." : "Couldn't check your role just now. Try again." }));
+    const orgAcct = !isMemberEmail(sess.email), role = orgAcct ? await myRole() : null;
+    await updateWho();
+    const who = $("#br-who");
+    org.append(h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: who && !who.hidden ? who.textContent : sess.email })));
+    if (orgAcct) org.append(h("p", { class: "lede", style: "margin-top:8px", text: role === "master" ? "You are the master organiser." : role === "editor" ? "You are an editor." : role === "none" ? "" : "Couldn't check your role just now. Try again." }));
     if (role === "master" || role === "editor") org.append(h("p", { class: "lede" }, "Change the club's details in the ", h("a", { href: "admin/", text: "admin app" }), "."));
     const recov = authNotice === "recovery";
     if (recov) org.append(h("p", { class: "msg ok", text: "Choose a new password below." }));
-    org.append(fld("pw-new", recov ? "New password" : "Change password", "password", "new-password"));
+    org.append(h("div", { class: "fld" }, h("label", { for: "pw-new", text: recov ? "New password" : "Change password" }), h("input", { id: "pw-new", type: "password", autocomplete: "new-password" })));
     const ch = h("button", { class: "btn" + (recov ? " primary" : ""), type: "button", text: "Save new password" }), so = h("button", { class: "btn", type: "button", text: "Sign out" });
     ch.addEventListener("click", async () => {
       const v = $("#pw-new").value; if (v.length < 8) return say("Use at least 8 characters.");
       try { await authFetch("/user", { password: v }, await freshToken(), "PUT"); $("#pw-new").value = ""; authNotice = null; say("Password changed.", true); } catch (e) { say(e.message); }
     });
-    so.addEventListener("click", async () => { try { await authFetch("/logout", null, sess.access_token); } catch (e) {} dropSess(); authNotice = null; renderSettings(); });
+    so.addEventListener("click", async () => { try { await authFetch("/logout", null, sess.access_token); } catch (e) {} dropSess(); authNotice = null; acct.mode = "in"; renderAll(); renderSettings(); });
     org.append(h("div", { class: "btns" }, ch, so));
+  } else if (acct.mode === "new") {
+    org.append(h("p", { class: "lede", text: "Pick a username. It's what others see, so it doesn't need to be your real name. No email needed." }),
+      form([fld("nu", "Username (letters, numbers, _)", "text", "username"), fld("np", "Password (8+ characters)", "password", "new-password"), pinFld("npin", "4-digit PIN (for if you forget your password)"), h("div", { class: "btns" }, sub("Create account"), link("I have an account", "in"))], async () => {
+        const u = $("#nu").value.trim().toLowerCase(), p = $("#np").value, pin = $("#npin").value;
+        if (!/^[a-z0-9_]{3,20}$/.test(u)) return say("Username: 3 to 20 letters, numbers or underscores."); if (p.length < 8) return say("Password needs at least 8 characters."); if (!/^[0-9]{4}$/.test(pin)) return say("PIN must be 4 digits.");
+        say("Creating…", true);
+        try { await fnCall({ action: "signup", username: u, password: p, pin }); saveSess(await authFetch("/token?grant_type=password", { email: emailFor(u), password: p })); await finish(); } catch (x) { say(x.message); }
+      }),
+      h("p", { class: "numline", text: "Remember your PIN. It's the only way to reset a forgotten password on your own." }));
+  } else if (acct.mode === "forgot") {
+    org.append(h("p", { class: "lede", text: "Enter your username and 4-digit PIN to get a reset code." }),
+      form([fld("fu", "Username", "text", "username"), pinFld("fpin", "4-digit PIN"), h("div", { class: "btns" }, sub("Get reset code"), link("Back", "in"))], async () => {
+        const u = $("#fu").value.trim().toLowerCase(), pin = $("#fpin").value; if (!u) return say("Enter your username.");
+        if (u.includes("@")) { try { await authFetch("/recover?redirect_to=" + encodeURIComponent(APP_URL), { email: u }); say("If that email has an account, a reset link is on its way.", true); } catch (x) { say(x.message); } return; }
+        if (!/^[0-9]{4}$/.test(pin)) return say("Enter your 4-digit PIN.");
+        try { const j = await fnCall({ action: "reset_request", username: u, pin }); acct.user = u; acct.code = j.code; acct.mode = "code"; renderSettings(); } catch (x) { say(x.message); }
+      }));
+  } else if (acct.mode === "code") {
+    const cp = h("button", { class: "btn", type: "button", text: "Copy code" }); cp.addEventListener("click", () => { try { navigator.clipboard.writeText(acct.code.replace("-", "")).then(() => say("Code copied. Paste it below.", true), () => say("Couldn't copy. Type it in.")); } catch (e) { say("Couldn't copy. Type it in."); } });
+    org.append(h("p", { class: "lede", text: "Your reset code (works for 10 minutes):" }), h("div", { class: "codebox" }, h("b", { text: acct.code })), h("div", { class: "btns" }, cp),
+      form([h("input", { type: "text", name: "username", autocomplete: "username", value: acct.user, hidden: "hidden" }), fld("rc", "Paste the code here", "text", "off"), fld("rp", "New password (8+ characters)", "password", "new-password"), h("div", { class: "btns" }, sub("Save new password"), link("Cancel", "in"))], async () => {
+        const c = $("#rc").value, p = $("#rp").value; if (!c) return say("Paste the code above."); if (p.length < 8) return say("Password needs at least 8 characters.");
+        try { await fnCall({ action: "reset_confirm", username: acct.user, code: c, password: p }); saveSess(await authFetch("/token?grant_type=password", { email: emailFor(acct.user), password: p })); acct.code = null; await finish(); } catch (x) { say(x.message); }
+      }));
   } else {
-    org.append(h("p", { class: "lede", text: "For the people who run the club. Members never need to sign in." }), fld("em", "Email", "email", "username"), fld("pw", "Password", "password", "current-password"));
-    const si = h("button", { class: "btn primary", type: "button", text: "Sign in" }), fp = h("button", { class: "btn", type: "button", text: "Forgot password" }), ca = h("button", { class: "btn", type: "button", text: "Create organiser account" });
-    si.addEventListener("click", async () => {
-      const e = $("#em").value.trim(), p = $("#pw").value; if (!e || !p) return say("Enter your email and password.");
-      try { saveSess(await authFetch("/token?grant_type=password", { email: e, password: p })); authNotice = null; renderSettings(); } catch (x) { say(x.message); }
-    });
-    fp.addEventListener("click", async () => {
-      const e = $("#em").value.trim(); if (!e) return say("Type your email above first.");
-      try { await authFetch("/recover?redirect_to=" + encodeURIComponent(APP_URL), { email: e }); say("If that email has an account, a reset link is on its way.", true); } catch (x) { say(x.message); }
-    });
-    ca.addEventListener("click", async () => {
-      const e = $("#em").value.trim(), p = $("#pw").value; if (!e || p.length < 8) return say("Enter your email and a password of at least 8 characters.");
-      try { await authFetch("/signup?redirect_to=" + encodeURIComponent(APP_URL), { email: e, password: p }); say("Check your email and tap the link to confirm. Then sign in here.", true); } catch (x) { say(x.message); }
-    });
-    org.append(h("div", { class: "btns" }, si), h("div", { class: "btns" }, fp, ca));
+    org.append(h("p", { class: "lede", text: "Sign in once and the app remembers you on this phone." }),
+      form([fld("em", "Username (organisers can use their email)", "text", "username"), fld("pw", "Password", "password", "current-password"), h("div", { class: "btns" }, sub("Sign in")), h("div", { class: "btns" }, link("Create account", "new"), link("Forgot password", "forgot"))], async () => {
+        const e = $("#em").value.trim().toLowerCase(), p = $("#pw").value; if (!e || !p) return say("Enter your username and password.");
+        try { saveSess(await authFetch("/token?grant_type=password", { email: e.includes("@") ? e : emailFor(e), password: p })); await finish(); } catch (x) { say(/invalid login/i.test(x.message) ? "Username or password not right." : x.message); }
+      }));
   }
   org.append(h("p", { class: "msg", id: "set-msg", role: "status" }));
   cards.push(app, org);
@@ -522,7 +575,7 @@ function renderChrome() {
   if (F("version_footer")) lines.push(h("p", { style: "opacity:.7", text: "App version " + APP_VERSION + " · content " + contentVersion }));
   $("#foot").replaceChildren(...lines);
 }
-function renderAll() { renderChrome(); renderNav(); renderHome(); renderFirst(); renderTools(); renderHelp(); renderHist(); route(); }
+function renderAll() { renderChrome(); renderNav(); renderHome(); renderFirst(); renderTools(); renderHelp(); renderHist(); if (gateOn()) $("#v-home").prepend(gateCard()); route(); updateWho(); }
 buildCheckin(); renderAll(); loadLive(); handleAuthHash();
 if (PREVIEW) {
   addEventListener("message", e => { if (e.origin !== location.origin || e.source !== window.parent) return; const d = e.data; if (d && d.type === "mmc-preview" && d.content && typeof d.content === "object") { applyContent(d.content); renderAll(); } });
