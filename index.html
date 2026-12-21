@@ -154,7 +154,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.7.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -588,7 +588,7 @@ if (!PREVIEW && "serviceWorker" in navigator && location.protocol === "https:") 
 
 
 /* ---------- message the organisers ---------- */
-const MSG_KEY = "mmc.msgs";
+const MSG_KEY = "mmc.msgs", MSG_SEEN = "mmc.msgseen";
 async function msgRpc(fn, args) {
   const r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
   let j = null; try { j = await r.json(); } catch (e) {}
@@ -636,15 +636,40 @@ async function renderMessages(note) {
     cards.push(hist);
     (async () => {
       const rows = [];
-      for (const t of tokens) { try { const j = await msgRpc("club_message_get", { p_token: t }); if (j) rows.push(j); } catch (e) {} }
+      const seen = store.get(MSG_SEEN, {}); for (const t of tokens) { try { const j = await msgRpc("club_message_get", { p_token: t }); if (j) { rows.push(j); if (j.reply) seen[t] = j.replied_at; } } catch (e) {} } store.set(MSG_SEEN, seen); msgPoll();
       hist.replaceChildren(h("h2", { text: "Your messages" }), ...(rows.length ? rows.map(j => h("div", { class: "help" },
         h("p", { style: "opacity:.7;font-size:13px", text: new Date(j.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + (j.reply ? " · Replied" : " · Waiting for a reply") }),
         h("p", { style: "white-space:pre-line", text: j.body }),
-        j.reply ? h("p", { style: "white-space:pre-line;border-left:3px solid var(--accent);padding-left:10px;margin-top:8px", text: "Organisers: " + j.reply }) : null)) : [h("p", { class: "lede", text: "Nothing to show yet." })]));
+        j.reply ? h("p", { style: "white-space:pre-line;border-left:3px solid var(--accent);padding-left:10px;margin-top:8px", text: (j.replied_by || "Organisers") + ": " + j.reply }) : null)) : [h("p", { class: "lede", text: "Nothing to show yet." })]));
     })();
   }
   body.replaceChildren(...cards);
 }
+
+function mbars() { let c = document.getElementById("mbars"); if (!c) { c = document.createElement("div"); c.id = "mbars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
+/* ---------- reply banner: tells a member when the organisers have replied to their message ---------- */
+let msgDismissed = "";
+async function msgPoll() {
+  if (PREVIEW) return;
+  const old = document.getElementById("replybar"), rm = () => { const o = document.getElementById("replybar"); if (o) o.remove(); };
+  const tokens = store.get(MSG_KEY, []); if (!tokens.length || !navigator.onLine) return rm();
+  const seen = store.get(MSG_SEEN, {}), by = [];
+  for (const t of tokens) { try { const j = await msgRpc("club_message_get", { p_token: t }); if (j && j.reply && j.replied_at && seen[t] !== j.replied_at) by.push(j.replied_by || "the organisers"); } catch (e) {} }
+  const key = by.join("|") + "#" + by.length; if (!by.length || key === msgDismissed) return rm();
+  rm();
+  const names = [...new Set(by)], from = names.length === 1 ? names[0] : "the organisers";
+  const bar = document.createElement("div"); bar.id = "replybar"; bar.setAttribute("role", "status");
+  bar.style.cssText = "display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 12px;padding-top:calc(env(safe-area-inset-top) + 8px);background:#8d8bc1;color:#110f21;font:700 14px/1.3 inherit";
+  const rd = document.createElement("button"); rd.type = "button"; rd.className = "btn"; rd.textContent = "Read";
+  rd.style.cssText = "min-height:32px;padding:0 12px;margin-left:10px;background:#110f21;color:#d4cdbe;border:0";
+  rd.addEventListener("click", () => { rm(); openMessages(); });
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Dismiss");
+  x.style.cssText = "min-height:32px;padding:0 10px;margin-left:6px;background:transparent;color:#110f21;border:1px solid #110f21";
+  x.addEventListener("click", () => { msgDismissed = key; rm(); });
+  bar.append(document.createTextNode((by.length > 1 ? by.length + " new messages" : "New message") + " from " + from), rd, x); mbars().append(bar);
+}
+setTimeout(msgPoll, 2500); setInterval(msgPoll, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msgPoll(); });
 
 /* ---------- update banner: tells you when a new version is ready ---------- */
 (function () {
@@ -665,9 +690,9 @@ async function renderMessages(note) {
       b.style.cssText = "min-height:32px;padding:0 12px;margin-left:10px;background:#110f21;color:#d4cdbe;border:0";
       b.addEventListener("click", () => applyUpdate(b));
       const bar = document.createElement("div"); bar.setAttribute("role", "status");
-      bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 12px;padding-top:calc(env(safe-area-inset-top) + 8px);background:#bb8f4c;color:#110f21;font:700 14px/1.3 inherit";
+      bar.style.cssText = "display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 12px;padding-top:calc(env(safe-area-inset-top) + 8px);background:#bb8f4c;color:#110f21;font:700 14px/1.3 inherit";
       bar.append(document.createTextNode("A new version (" + j.version + ") is ready."), b);
-      document.body.prepend(bar);
+      mbars().append(bar);
     } catch (e) {}
   }
   check(); setInterval(check, 30 * 60 * 1000);
