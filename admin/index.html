@@ -207,7 +207,7 @@ input[type=file]{width:100%;color:var(--mute)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "1.10.0";
+<script>const APP_VERSION = "1.11.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -475,7 +475,7 @@ function viewHome() {
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Choose a new password" }), h("div", { class: "fld" }, h("label", { for: "pw-new", text: "New password" }), nw),
       h("div", { class: "btns" }, btn("Save password", async () => { if (nw.value.length < 8) { m.textContent = "Use at least 8 characters."; m.className = "msg bad"; return; } try { await authFetch("/user", { password: nw.value }, await freshToken(), "PUT"); authNotice = null; flash = { ok: true, text: "Password changed." }; render(); } catch (x) { m.textContent = x.message; m.className = "msg bad"; } }, "primary")), m));
   }
-  nodes.push(postCard(), inboxCard());
+  nodes.push(postCard(), inboxCard(), guideCard());
   // publish panel
   const pub = h("div", { class: "card pubcard" }, h("h2", { text: "Publishing" }));
   const pvBtn = btn("Preview", () => openPreview());
@@ -582,6 +582,42 @@ async function viewHistory() {
       r.version === PUBVER ? null : btn("Restore", async () => { if (!confirm("Load version " + r.version + " into your draft? Your current draft will be replaced.")) return; try { await rpc("club_restore_to_draft", { p_version: r.version }); await loadAll(); flash = { ok: true, text: "Version " + r.version + " is in your draft. Check it, then publish." }; location.hash = "#home"; render(); } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } })))), msg);
 }
 
+/* ---------- support guide: click-through steps for a worrying chat ---------- */
+/* Built from published guidance (NHS, Samaritans, Mind, Royal College of Psychiatrists, Prevent Suicide). Not clinical advice. Have a trained person review it. */
+const WORRY = /\b(kill(ing)? my ?self|end (it all|my life|things)|take my (own )?life|suicid\w*|want(ed)? to die|wanna die|don'?t want to (be here|live|wake up|go on)|no (point|reason) (in )?(living|going on|anymore)|can'?t (go on|do this anymore|cope)|better off (dead|without me)|hurt(ing)? my ?self|self[- ]?harm\w*|feeling (really |so )?(down|low|hopeless)|hopeless|give up on (life|everything)|not worth living|overdos\w*)\b/i;
+const worried = t => WORRY.test(String(t || ""));  // checked on screen only; the result is never saved
+const GN = {
+  start: { t: "Before you start", p: ["You don't need to be an expert. Listening, staying calm and taking them seriously is what helps. Don't panic or promise to fix things.", "Asking directly about suicide is safe and can protect someone. It does not put the idea in their head."], q: "Is the person in danger right now? For example, they say they have already hurt themselves or taken something, or that they are about to.", o: [["Yes, or I think so", "o999"], ["No", "ask"], ["I can't tell", "o999"]] },
+  ask: { t: "Ask them directly", p: ["If you haven't yet, ask in plain words, for example: \"I'm worried about you. Are you having thoughts of suicide?\"", "Ask open questions, listen, and repeat back what you hear. If they say they're fine but you're still worried, ask again."], q: "What did they say?", o: [["They said yes, or hinted at it", "plan"], ["They said no", "no"], ["They didn't answer or it's unclear", "unsure"]] },
+  plan: { t: "Plan and means", p: ["Gently ask follow-up questions: Have you thought about how you might do it? Do you have what you'd need? Have you thought about when?"], q: "Do they have a plan, the means, or a time in mind?", o: [["Yes", "o111"], ["No, or they don't want to say", "talk"]] },
+  talk: { t: "Are they willing to reach out?", p: ["Ask what has helped before. Ask if there is someone you can call for them, or someone they trust who could be with them."], q: "Are they willing to talk to a helpline or get help today?", o: [["Yes", "osupport"], ["No", "ostay"]] },
+  no: { t: "They said no", p: ["Take them at their word, but stay open. Ask how they are feeling and what is going on. Let them know you are there if that changes."], q: "Do you still feel worried?", o: [["Yes", "unsure"], ["No, they seem okay for now", "olow"]] },
+  unsure: { t: "Unclear", p: ["Keep the door open. Ask again in a caring way. Say what you've noticed: \"You don't sound like yourself.\" Don't push them to say more than they want to."], q: "Is there any sign of a plan, or that they are in danger?", o: [["Yes", "o111"], ["No", "talk"]] },
+  o999: { out: 1, red: 1, t: "Call 999 now", p: ["If someone has seriously harmed themselves, taken an overdose, or is about to harm themselves, this is an emergency. Call 999 or ask someone near them to. You will not be wasting anyone's time.", "In the chat: ask where they are right now and for a phone number. Keep them talking and tell them you are getting help. If you can't find out where they are, say so to the 999 call handler and give the person's name and anything you know.", "When you call 999, say: where the person is, their name and a description, what has happened, and that they have had thoughts of suicide. Be open about it.", "Do not drive them to A&E yourself. Tell another organiser straight away."] },
+  o111: { out: 1, red: 1, t: "Urgent help today", p: ["They need urgent support but may not be about to act. Encourage them to call NHS 111 and choose the mental health option (option 2), open 24 hours, or to ask for an urgent GP appointment.", "If at any point they say they can't keep themselves safe, or you think they are in immediate danger, call 999 instead.", "Stay in the chat with them while they reach out if you can. Ask who could be with them tonight. Tell another organiser."] },
+  osupport: { out: 1, t: "Point them to support", p: ["Samaritans: call 116 123, free, 24 hours.", "Shout: text SHOUT to 85258, free, 24 hours.", "CALM: 0800 58 58 58 or webchat, 5pm to midnight every day.", "NHS 111 option 2 for urgent mental health help, 24 hours. Their GP can help too.", "Let them know you will check in again. Ask if they would like you to stay in the chat while they call."] },
+  ostay: { out: 1, t: "Stay connected", p: ["Keep talking and listening without judgement. Don't leave them to decide alone. Mention Samaritans (116 123) and Shout (text SHOUT to 85258) as options when it feels right.", "Agree a time you will check in again, and do it. Encourage them to see their GP or call NHS 111 (option 2).", "Tell another organiser. You should not carry this alone."] },
+  olow: { out: 1, t: "Keep an eye on them", p: ["Thank them for being honest. Remind them the group and the chat are here, and that Samaritans (116 123) take calls from anyone, any time.", "Check in again at the next session or in a few days."] },
+};
+const GSRC = [["NHS: Where to get urgent help for mental health", "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/"], ["NHS: Help for suicidal thoughts", "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/"], ["Samaritans: Supporting someone with suicidal thoughts", "https://www.samaritans.org/how-we-can-help/if-youre-worried-about-someone-else/supporting-someone-suicidal-thoughts/"], ["Mind: Supporting someone who feels suicidal", "https://www.mind.org.uk/information-support/helping-someone-else/supporting-someone-who-feels-suicidal"], ["Prevent Suicide: Ask now, save lives", "https://prevent-suicide.org.uk/asknowsavelives/"], ["Royal College of Psychiatrists: Supporting someone with suicidal thoughts", "https://www.rcpsych.ac.uk/patients-and-carers/mental-illnesses-and-mental-health-problems/supporting-someone-with-suicidal-thoughts"]];
+function viewGuide(node) {
+  const n = GN[node] || GN.start, kids = [h("p", { class: "hint" }, h("a", { href: node && node !== "start" ? "javascript:history.back()" : "#home", text: "\u2039 Back" })), h("h1", { text: n.out ? n.t : "Support guide" })];
+  if (!n.out) kids.push(h("h2", { text: n.t }));
+  n.p.forEach(t => kids.push(h("p", { class: "lede", text: t })));
+  if (n.q) { kids.push(h("p", { style: "font-weight:700;margin:14px 0 8px", text: n.q })); kids.push(h("div", { class: "btns" }, ...n.o.map(([l, to]) => h("a", { class: "btn", href: "#guide/" + to, text: l })))); }
+  else {
+    kids.push(h("div", { class: "btns" }, h("a", { class: "btn", href: "#guide/start", text: "Start again" }), h("a", { class: "btn", href: "#inbox", text: "Back to messages" })));
+    kids.push(h("p", { class: "hint", text: "After a hard chat, look after yourself too. Samaritans will listen to you as well: 116 123." }));
+  }
+  if (node === "start" || !node) {
+    kids.push(h("p", { class: "hint", style: "margin-top:18px", text: "This guide is a prompt, not a safety net. It is built from published guidance, but it is not clinical advice and has not yet been checked by a trained professional. Always read the messages yourself. If in doubt, treat it as serious." }));
+    kids.push(h("h2", { text: "Where this comes from" }));
+    GSRC.forEach(([t, u]) => kids.push(h("p", { class: "hint" }, h("a", { href: u, target: "_blank", rel: "noopener", text: t }))));
+  }
+  show(...kids);
+}
+const guideCard = () => h("div", { class: "card" }, h("h2", { text: "Support guide" }), h("p", { class: "lede", text: "Step-by-step help if a chat sounds worrying. Opens with questions and ends with who to contact." }), h("div", { class: "btns" }, h("a", { class: "btn", href: "#guide/start", text: "Open the guide" })));
+
 /* ---------- messages: live chat with members ---------- */
 let CHATUNREAD = 0, CHATROWS = [], chatTimer = null;
 function inboxCard() {
@@ -597,7 +633,7 @@ function viewInbox() {
     let rows; try { rows = await rpc("club_chat_list"); } catch (e) { list.replaceChildren(h("p", { class: "msg bad", text: e.message })); return; }
     CHATROWS = rows; CHATUNREAD = rows.filter(r => r.unread).length;
     list.replaceChildren(...(rows.length ? rows.map(r => h("a", { class: "tile" + (r.unread ? " unread" : ""), href: "#chat/" + r.id },
-      h("b", { text: (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "") + (r.unread ? "  \u25cf" : "") }), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last || "") }), h("span", { class: "hint", style: "display:block", text: fmtT(r.last_at) }))) :
+      h("b", { text: (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "") + (r.unread ? "  \u25cf" : "") }), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last_sender !== "admin" && worried(r.last) ? "\u2691 " : "") + (r.last || "") }), h("span", { class: "hint", style: "display:block", text: fmtT(r.last_at) }))) :
       [h("p", { class: "lede", text: "No conversations yet. They are deleted automatically after 90 days of no messages." })]));
   };
   draw(); clearInterval(chatTimer); chatTimer = setInterval(draw, 8000);
@@ -608,9 +644,11 @@ function viewChat(id) {
   const info = CHATROWS.find(r => r.id === id), title = info ? (info.who || "Guest") + (info.guest && info.who ? " (guest)" : "") : "Conversation";
   const list = h("div", { class: "chatlist", id: "adm-chat" }), note = h("p", { class: "msg", role: "status" });
   let last = -1, armed = false;
+  const flag = h("div", { class: "card", role: "alert", style: "display:none;border-color:var(--amber)" }, h("p", { class: "lede", text: "Some words in this chat may mean the person is struggling. This is only a prompt. Read the messages yourself." }), h("div", { class: "btns" }, h("a", { class: "btn primary", href: "#guide/start", text: "Open the support guide" })));
   const draw = async (force) => {
     let j; try { j = await rpc("club_chat_thread", { p_chat: id }); } catch (e) { note.textContent = e.message; note.className = "msg bad"; return; }
     const ms = j.messages || [], lid = ms.length ? ms[ms.length - 1].id : 0; if (!force && lid === last) return;
+    flag.style.display = ms.some(m => m.sender !== "admin" && worried(m.body)) ? "" : "none";
     const near = list.scrollHeight - list.scrollTop - list.clientHeight < 80 || last === -1; last = lid;
     list.replaceChildren(...(ms.length ? ms.map(m => h("div", { class: "bub " + (m.sender === "admin" ? "me" : "them") }, m.sender === "admin" ? h("span", { class: "bn", text: m.admin_name || "admin" }) : null, h("p", { text: m.body }), h("span", { class: "bt", text: fmtT(m.at) }))) : [h("p", { class: "lede", text: "Nothing here." })]));
     if (near) list.scrollTop = list.scrollHeight;
@@ -620,8 +658,8 @@ function viewChat(id) {
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
   const del = btn("Delete chat", async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete for good"; setTimeout(() => { armed = false; del.textContent = "Delete chat"; }, 4000); return; } try { await rpc("club_chat_delete", { p_chat: id }); location.hash = "#inbox"; } catch (e) { note.textContent = e.message; note.className = "msg bad"; } }, "danger");
   draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 4000);
-  show(h("p", { class: "hint" }, h("a", { href: "#inbox", text: "\u2039 All messages" })), h("h1", { text: title }), list,
-    h("div", { class: "chatbox" }, ta, btn("Send reply", go, "primary")), note, h("div", { class: "btns" }, del));
+  show(h("p", { class: "hint" }, h("a", { href: "#inbox", text: "\u2039 All messages" })), h("h1", { text: title }), flag, list,
+    h("p", { class: "hint" }, h("a", { href: "#guide/start", text: "Worried about this person? Open the support guide" })), h("div", { class: "chatbox" }, ta, btn("Send reply", go, "primary")), note, h("div", { class: "btns" }, del));
 }
 
 /* ---------- posts: session updates and general posts ---------- */
@@ -798,6 +836,7 @@ function render() {
   if (hs.startsWith("s/")) viewScreen(hs.slice(2));
   else if (hs === "post") viewPost();
   else if (hs === "inbox") viewInbox();
+  else if (hs.startsWith("guide/")) viewGuide(hs.slice(6));
   else if (hs.startsWith("chat/")) viewChat(hs.slice(5));
   else if (hs === "members") viewMembers();
   else if (hs === "team" && ME.role === "master") viewTeam();
