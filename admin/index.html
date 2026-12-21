@@ -299,12 +299,23 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .irow.unread .il b{font-weight:700;color:var(--text)}.irow.unread span{color:var(--text)}
 .irow.unread .av{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (max-width:40rem){.isplit{grid-template-columns:4.75rem minmax(0,1fr);gap:0.5rem}.irow{flex-direction:column;gap:0.25rem;padding:0.5rem 0.125rem;text-align:center}.irow .ib{width:100%}.irow .il{display:block}.irow .il em,.irow .ib>span{display:none}.irow .il b{display:block;font-size:0.75rem;font-family:var(--font,inherit)}}
+.itool{display:flex;gap:0.5rem;align-items:center;margin:0 0 0.625rem;flex-wrap:wrap}.itool input{flex:1;min-width:9rem}.itool .seg{flex:none}
+.ilist .irow{background:var(--card2);border-bottom:1px solid var(--line);gap:0.5rem}
+.ilist .irow.unread{background:var(--card)}
+.ilist .irow .av{display:none}
+.irow .star{flex:none;border:0;background:transparent;padding:0.25rem;min-height:0;font-size:1.125rem;line-height:1;color:var(--mute);cursor:pointer}.irow .star.on{color:var(--amber)}
+.irow .il b{font-family:inherit;font-size:0.875rem;font-weight:600}
+.irow.unread .il b{font-weight:700}
+.irow .ib>span{font-size:0.8125rem;color:var(--mute)}.irow.unread .ib>span{color:var(--text);font-weight:600}
+.irow .new{display:inline-block;text-decoration:none;background:var(--accent);color:var(--accent-ink);font-size:0.6875rem;font-weight:700;padding:0.0625rem 0.5rem;border-radius:62rem;flex:none}
+.irow .il{justify-content:flex-start}.irow .il em{margin-left:auto}
+@media (max-width:40rem){.ilist .irow .av{display:flex}.irow .star,.irow .new{display:none}.ilist .irow{background:var(--card2)}.ilist .irow.unread{background:var(--card)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.8.0";
+<script>const APP_VERSION = "2.9.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -732,7 +743,7 @@ function viewGuide(node) {
 const guideCard = () => h("div", { class: "card" }, h("h2", { text: "Support guide" }), h("p", { class: "lede", text: "Step-by-step help if a chat sounds worrying. Opens with questions and ends with who to contact." }), h("div", { class: "btns" }, h("a", { class: "btn", href: "#guide/start", text: "Open the guide" })));
 
 /* ---------- messages: live chat with members ---------- */
-let CHATUNREAD = 0, CHATROWS = [], chatTimer = null, listTimer = null;
+let CHATUNREAD = 0, CHATROWS = [], chatTimer = null, listTimer = null, INB = { f: "all", q: "" };
 function inboxCard() {
   const n = CHATUNREAD | 0;
   return h("div", { class: "card" }, h("h2", { text: "Messages" }),
@@ -745,10 +756,20 @@ function viewInbox(selId) {
   const list = h("div", { class: wide ? "ilist" : "tiles" });
   const who = r => (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "");
   const short = d => { const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const dd = (n - x) / 864e5; return dd < 6 ? x.toLocaleDateString("en-GB", { weekday: "short" }) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
-  const paint = rows => list.replaceChildren(...(rows.length ? rows.map(r => h("a", { class: "irow" + (r.unread ? " unread" : "") + (r.id === sel ? " sel" : ""), href: "#chat/" + r.id },
-    h("i", { class: "av", text: ((r.who || "G").replace(/\(.*\)/, "").trim().charAt(0) || "G").toUpperCase() }),
-    h("div", { class: "ib" }, h("div", { class: "il" }, h("b", { text: who(r) }), h("em", { text: short(r.last_at) })), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last_sender !== "admin" && worried(r.last) ? "\u2691 " : "") + (r.last || "") })))) :
-    [h("p", { class: "lede", text: "No conversations yet. They are deleted automatically after 90 days of no messages." })]));
+  const stars = () => { try { return JSON.parse(localStorage.getItem("mmc.admin.stars") || "[]"); } catch (e) { return []; } };
+  const setStar = (id, on) => { const a = stars().filter(x => x !== id); if (on) a.push(id); try { localStorage.setItem("mmc.admin.stars", JSON.stringify(a)); } catch (e) {} };
+  const paint = (rows) => {
+    const st = stars(), q = INB.q.trim().toLowerCase();
+    let v = rows.filter(r => (INB.f !== "unread" || r.unread) && (INB.f !== "star" || st.includes(r.id)) && (!q || (who(r) + " " + (r.last || "")).toLowerCase().includes(q)));
+    list.replaceChildren(...(v.length ? v.map(r => {
+      const on = st.includes(r.id), sb = h("button", { class: "star" + (on ? " on" : ""), type: "button", "aria-label": on ? "Remove star" : "Star this chat", text: on ? "\u2605" : "\u2606" });
+      sb.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); setStar(r.id, !on); paint(rows); });
+      return h("a", { class: "irow" + (r.unread ? " unread" : "") + (r.id === sel ? " sel" : ""), href: "#chat/" + r.id },
+        h("i", { class: "av", text: ((r.who || "G").replace(/\(.*\)/, "").trim().charAt(0) || "G").toUpperCase() }), sb,
+        h("div", { class: "ib" }, h("div", { class: "il" }, h("b", { text: who(r) }), r.unread ? h("u", { class: "new", text: "New" }) : null, h("em", { text: short(r.last_at) })),
+          h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last_sender !== "admin" && worried(r.last) ? "\u2691 " : "") + (r.last || "") })));
+    }) : [h("p", { class: "lede", style: "padding:0.75rem", text: rows.length ? "Nothing here." : "No conversations yet. They are deleted automatically after 90 days of no messages." })]));
+  };
   const draw = async () => {
     let rows; try { rows = await rpc("club_chat_list"); } catch (e) { list.replaceChildren(h("p", { class: "msg bad", text: e.message })); return; }
     CHATROWS = rows; CHATUNREAD = rows.filter(r => r.unread).length; paint(rows);
@@ -760,7 +781,10 @@ function viewInbox(selId) {
   if (!wide) { show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, list); return; }
   const pane = h("div", { class: "ipane" });
   if (sel) { (CHATROWS.length ? Promise.resolve() : draw()).then(() => { if (location.hash.slice(1) === "chat/" + sel) { viewChat(sel, pane); setTimeout(draw, 1500); } }); } else pane.append(h("p", { class: "lede", text: "Pick a conversation on the left." }));
-  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, h("div", { class: "isplit" }, list, pane));
+  const srch = h("input", { type: "search", placeholder: "Search messages", "aria-label": "Search messages", value: INB.q });
+  srch.addEventListener("input", () => { INB.q = srch.value; paint(CHATROWS); });
+  const tabs = [["all", "All"], ["unread", "Unread"], ["star", "Starred"]].map(([k, l]) => { const b = h("button", { type: "button", text: l, "aria-pressed": String(INB.f === k) }); b.addEventListener("click", () => { INB.f = k; tabs.forEach(t => t.setAttribute("aria-pressed", String(t === b))); paint(CHATROWS); }); return b; });
+  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, h("div", { class: "itool" }, srch, h("div", { class: "seg" }, ...tabs)), h("div", { class: "isplit" }, list, pane));
 }
 function viewChat(id, mount) {
   const info = CHATROWS.find(r => r.id === id), title = info ? (info.who || "Guest") + (info.guest && info.who ? " (guest)" : "") : "Conversation";
