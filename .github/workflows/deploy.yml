@@ -26,6 +26,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js push-sw.js manifest.webmanifest version.json icon-*.png _site/
+          cp -r img _site/img
           mkdir _site/admin
           cp admin/index.html admin/sw.js admin/push-sw.js admin/manifest.webmanifest admin/version.json admin/icon-*.png _site/admin/
           cp index.html _site/404.html

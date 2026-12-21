@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=League+Gothic&display=swap">
 <style>
-:root{--bg:#110f21;--card:#18162e;--card2:#211e3b;--line:#2e2b50;--text:#d4cdbe;--mute:#8f8fa8;--accent:#8d8bc1;--accent-ink:#110f21;--amber:#bb8f4c;--good:#76ab8f;--alert:#ca7784;--r:2px;--nav:70px;--head:"League Gothic","Arial Narrow",Impact,sans-serif;color-scheme:dark}
+:root{--bg:#110f21;--card:#18162e;--card2:#211e3b;--line:#2e2b50;--text:#d4cdbe;--mute:#8f8fa8;--accent:#8d8bc1;--accent-ink:#110f21;--amber:#bb8f4c;--good:#76ab8f;--alert:#ca7784;--r:2px;--nav:74px;--head:"League Gothic","Arial Narrow",Impact,sans-serif;color-scheme:dark}
 html[data-theme=light]{--bg:#f6f3ec;--card:#ffffff;--card2:#ece8de;--line:#d5cfc0;--text:#231f33;--mute:#5f5c73;--accent:#5d5ba0;--accent-ink:#ffffff;--amber:#8a6425;--good:#3b7358;--alert:#a8404f;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -137,6 +137,66 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .lock{overflow:hidden}
 .pvbar{background:var(--amber);color:#110f21;font-size:12.5px;font-weight:700;text-align:center;padding:4px 8px}
 @media (max-width:430px){.brand svg{display:none}.brand b{font-size:22px}.sos{padding:8px 10px;font-size:13px}.top-in{gap:8px}}
+/* REDESIGN PREVIEW: round corners, crisp outlines, inset depth, switches, bold sans */
+:root{--head:"Inter",system-ui,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;--ui:"Inter",system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--r:18px;--bg:#0c0b10;--card:#15141b;--card2:#1e1c26;--line:#3a3745;--text:#ecebf1;--mute:#9a98a8;--accent:#8a6cf5;--accent-ink:#fff;--amber:#cf9f55;--good:#6fbf93;--alert:#e0707f;--hi:rgba(255,255,255,.07);--sh:rgba(0,0,0,.5)}
+html[data-theme=light]{--bg:#f4f3f9;--card:#ffffff;--card2:#ecebf4;--line:#c9c5d9;--text:#16141f;--mute:#5d5a6e;--accent:#5b3fd0;--accent-ink:#fff;--amber:#8a6425;--good:#2f7a56;--alert:#b03a4a;--hi:rgba(255,255,255,.95);--sh:rgba(40,30,90,.16)}
+html,body,button,input,textarea,select{font-family:var(--ui)}
+h1,h2,h3,.brand b{font-family:var(--head);font-weight:800;letter-spacing:-.01em}
+.card,.tile,details.step,details.li,.privacy,.softnote,.help,.chatwrap,.chatlist,.draft,.savebar,.codebox{border-radius:var(--r);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),0 1px 2px var(--sh),0 10px 20px -14px var(--sh)}
+.btn,.sos,.gear,.mood,.tag,.seg,.fld input,.fld select,textarea{border-radius:14px}
+.sos{border-radius:999px}.chips li{border-radius:999px}.bub{border-radius:18px}
+.btn{border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),0 1px 2px var(--sh)}
+.btn:active{box-shadow:inset 0 2px 5px var(--sh);transform:translateY(1px)}
+.btn.primary{border-radius:999px;color:#fff;border-color:color-mix(in srgb,var(--accent) 65%,#000);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent))}
+.fld input,.fld select,textarea{border:1px solid var(--line);box-shadow:inset 0 2px 5px var(--sh)}
+.nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 18px -12px var(--sh)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:52px!important;height:32px!important;min-height:0!important;margin:0;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--card2);box-shadow:inset 0 2px 5px var(--sh);cursor:pointer;transition:background .18s,border-color .18s}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px var(--sh),0 0 0 1px rgba(0,0,0,.08);transition:transform .18s}
+input[type=checkbox]:checked{background:var(--accent);border-color:color-mix(in srgb,var(--accent) 65%,#000)}
+input[type=checkbox]:checked::after{transform:translateX(20px)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* dark = black, text a little softer */
+:root{--bg:#000;--card:#0d0d10;--card2:#17161c;--line:#33313b;--text:#cfccd8;--mute:#8d8b9a;--ic2:var(--card2)}
+html[data-theme=light]{--ic2:var(--card2)}
+/* tabs as buttons with solid icons */
+.nav{padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.nav-in{gap:6px}
+.nav a{min-height:62px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--mute);gap:4px;font-size:10.5px;box-shadow:inset 0 1px 0 var(--hi),0 1px 2px var(--sh);text-align:center;line-height:1.1}
+.nav a svg{width:26px;height:26px;fill:currentColor;stroke:none;stroke-width:0;color:var(--tint,var(--accent))}
+.nav a[href="#home"]{--tint:#a58bff}.nav a[href="#first-night"]{--tint:#e0a95a}.nav a[href="#tools"]{--tint:#c9c6d6}.nav a[href="#check-in"]{--tint:#6fcf9b}.nav a[href="#messages"]{--tint:#b9a5ff}.nav a[href="#help"]{--tint:#f0808f}
+.nav a[aria-current="page"]{color:#fff;border-color:color-mix(in srgb,var(--accent) 65%,#000);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent));--ic2:var(--accent)}
+.nav a[aria-current="page"] svg{color:#fff}
+
+/* CHALKBOARD / WHITEBOARD THEME */
+@font-face{font-family:"Gloria Hallelujah";src:url(img/gloria.woff2) format("woff2");font-display:swap}
+:root{--head:Chalkduster,"Gloria Hallelujah","Comic Sans MS",cursive;--lav:#817ea2;--bei:#a29f97;--bg:#292929;--card:rgba(18,18,20,.80);--card2:rgba(34,34,37,.92);--line:#4b4b4e;--text:#a29f97;--mute:#8e8c86;--accent:#817ea2;--accent-ink:#17161c;--ic2:#292929;--amber:#cfa968;--good:#86bd9c;--alert:#d98a94}
+html[data-theme=light]{--lav:#4a3f9f;--bei:#2f2f35;--bg:#f7f7f4;--card:rgba(255,255,255,.88);--card2:rgba(238,238,234,.95);--line:#bdbdb6;--text:#1d1d24;--mute:#54545c;--accent:#4a3f9f;--accent-ink:#fff;--ic2:#f7f7f4;--amber:#7a560f;--good:#276b4a;--alert:#a3303f}
+html{background:var(--bg)}
+body{background:var(--bg) url(img/chalk.jpg) 0 0/1140px auto repeat;background-attachment:fixed}
+html[data-theme=light] body{background-color:var(--bg);background-image:radial-gradient(ellipse at 20% 10%,rgba(150,150,160,.10),transparent 55%),radial-gradient(ellipse at 85% 60%,rgba(150,150,160,.12),transparent 50%),linear-gradient(115deg,transparent 40%,rgba(160,160,170,.07) 48%,transparent 56%);background-size:auto;background-attachment:fixed}
+h1,h2,h3,.brand b{font-weight:400;letter-spacing:.01em;color:var(--text)}
+.btn.primary,.nav a[aria-current="page"]{color:var(--accent-ink);background:var(--accent);background-image:none}
+html[data-theme=dark] .btn.primary{color:#17161c}
+.nav a[aria-current="page"] svg{color:var(--accent-ink)}
+.logo{position:relative;width:100%;aspect-ratio:1090/325}
+.logo i{position:absolute;inset:0;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+.logo i.l{background:var(--lav);-webkit-mask-image:url(img/logo_lav.png);mask-image:url(img/logo_lav.png)}
+.logo i.b{background:var(--bei);-webkit-mask-image:url(img/logo_bei.png);mask-image:url(img/logo_bei.png)}
+.hero{padding:6px 4px 14px}
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg) url(img/chalk.jpg) 0 0/1140px auto repeat;animation:spOut .8s 2.6s ease forwards}
+html[data-theme=light] #splash{background-image:none}
+#splash .logo{width:min(86vw,520px);animation:spLogo 3.2s ease both}
+@keyframes spLogo{0%{opacity:0;transform:scale(.96)}28%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash .logo{animation:spLogo2 1.4s ease both;transform:none}@keyframes spLogo2{0%{opacity:0}30%,70%{opacity:1}100%{opacity:0}}#splash{animation:spOut .4s 1.2s forwards}}
+#welcome{position:fixed;inset:0;z-index:998;overflow-y:auto;padding:22px 16px 40px;background:var(--bg) url(img/chalk.jpg) 0 0/1140px auto repeat;animation:wIn .9s ease both}
+#welcome.out{animation:wOut .6s ease forwards;pointer-events:none}
+@keyframes wOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#welcome{animation-duration:.01s}#welcome.out{animation-duration:.01s}}
+html[data-theme=light] #welcome{background-image:none}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+#welcome .logo{max-width:420px;margin:0 auto 10px}
 </style>
 </head>
 <body>
@@ -165,7 +225,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "2.1.1";
+const APP_VERSION = "2.2.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -232,12 +292,12 @@ const para = text => String(text == null ? "" : text).split("\n").map(t => h("p"
 
 /* ---------- navigation ---------- */
 const ICONS = {
-  "home": '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-  "first-night": '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/>',
-  "tools": '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
-  "check-in": '<path d="M20 12a8 8 0 11-3-6.2"/><path d="M8.5 12.5l2.5 2.5 6-7"/>',
-  "messages": '<path d="M4 5h16v11H9l-5 4z"/>',
-  "help": '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>'
+  "home": '<path d="M12 2.6l9.4 8.2c.4.4.1 1.1-.5 1.1H19V20a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 20v-8.1H3.1c-.6 0-.9-.7-.5-1.1z"/><path fill="var(--ic2)" d="M10 21.5v-5.3a2 2 0 014 0v5.3z"/>',
+  "first-night": '<path d="M5 4.5A2.5 2.5 0 017.5 2H19v16H7.5A2.5 2.5 0 005 20.5z"/><path opacity=".6" d="M5 20.5A2.5 2.5 0 017.5 18H19v3a1 1 0 01-1 1H7.5A2.5 2.5 0 015 20.5z"/><path fill="var(--ic2)" d="M9 6h7v1.8H9zM9 9.6h5v1.8H9z"/>',
+  "tools": '<path d="M9 5a2 2 0 012-2h2a2 2 0 012 2v1.5h-1.7V5a.3.3 0 00-.3-.3h-2a.3.3 0 00-.3.3v1.5H9z"/><rect x="2.5" y="6.5" width="19" height="14" rx="3"/><path fill="var(--ic2)" d="M2.5 12.2h19v1.6H14v1.5a1 1 0 01-1 1h-2a1 1 0 01-1-1v-1.5H2.5z"/>',
+  "check-in": '<circle cx="12" cy="12" r="10"/><path fill="none" stroke="var(--ic2)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.2 12.4l3.1 3.1 6.5-7"/>',
+  "messages": '<rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path fill="none" stroke="var(--ic2)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4.6 8.2L12 13.6l7.4-5.4"/>',
+  "help": '<path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 6a4 4 0 110 8 4 4 0 010-8z"/><path fill="none" stroke="var(--ic2)" stroke-width="3.4" d="M5.7 5.7l3.1 3.1M15.2 15.2l3.1 3.1M18.3 5.7l-3.1 3.1M8.8 15.2l-3.1 3.1"/>'
 };
 const VIEW_IDS = ["home", "first-night", "tools", "check-in", "messages", "help"];
 function tabs() {
@@ -800,6 +860,29 @@ function pushCard(kind, types, call) {
 })();
 /* ---------- start (last, so everything above is defined) ---------- */
 buildCheckin(); renderAll(); loadLive(); handleAuthHash();
+
+/* ---------- logo, opening animation, first-run welcome ---------- */
+function logoEl(cls) { const d = document.createElement("div"); d.className = "logo " + (cls || ""); d.setAttribute("role", "img"); d.setAttribute("aria-label", "MENtality, Strength in Support, Mens Club"); d.innerHTML = '<i class="b"></i><i class="l"></i>'; return d; }
+(function () {
+  const ensureHero = () => { const home = $("#v-home"); if (home && !home.querySelector(".hero")) { const hd = document.createElement("div"); hd.className = "hero"; hd.append(logoEl()); home.prepend(hd); } };
+  const _rh = renderHome; renderHome = function () { _rh.apply(this, arguments); ensureHero(); }; ensureHero();
+  const seen = (() => { try { return sessionStorage.getItem("mmc.splash"); } catch (e) { return null; } })();
+  const welcomed = (() => { try { return localStorage.getItem("mmc.welcomed"); } catch (e) { return "1"; } })();
+  const welcome = () => {
+    if (welcomed) return;
+    const w = document.createElement("div"); w.id = "welcome"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Welcome");
+    const go = h("button", { class: "btn primary", type: "button", text: "Continue" });
+    go.addEventListener("click", () => { try { localStorage.setItem("mmc.welcomed", "1"); } catch (e) {} w.classList.add("out"); setTimeout(() => w.remove(), 650); });
+    w.append(logoEl(), h("h1", { text: "Welcome", style: "text-align:center;margin:6px 0 4px" }), h("p", { class: "lede", style: "text-align:center", text: "Choose how you'd like the app to look. You can change this any time in Settings." }), prefsCard(), h("div", { class: "btns", style: "justify-content:center" }, go));
+    document.body.append(w);
+  };
+  if (seen) { welcome(); return; }
+  try { sessionStorage.setItem("mmc.splash", "1"); } catch (e) {}
+  const sp = document.createElement("div"); sp.id = "splash"; sp.setAttribute("aria-hidden", "true"); sp.append(logoEl());
+  const done = () => { if (sp.isConnected) { sp.remove(); welcome(); } };
+  sp.addEventListener("click", done); sp.addEventListener("animationend", e => { if (e.animationName === "spOut") done(); });
+  document.body.append(sp);
+})();
 </script>
 </body>
 </html>
