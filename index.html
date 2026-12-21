@@ -152,7 +152,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.3.2";
+const APP_VERSION = "1.3.3";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -530,6 +530,34 @@ setInterval(() => { if (!$("#v-home").hidden) renderHome(); }, 60000);
 
 if (!PREVIEW && "serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
+
+/* ---------- update banner: tells you when a new version is ready ---------- */
+(function () {
+  if (typeof PREVIEW !== "undefined" && PREVIEW) return;
+  let shown = false;
+  async function applyUpdate(b) {
+    b.disabled = true; b.textContent = "Updating…";
+    try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(x => x.unregister())); for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    location.reload();
+  }
+  async function check() {
+    if (shown || !navigator.onLine) return;
+    try {
+      const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+      const j = await r.json(); if (!j.version || j.version === APP_VERSION) return;
+      shown = true;
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Update now";
+      b.style.cssText = "min-height:32px;padding:0 12px;margin-left:10px;background:#110f21;color:#d4cdbe;border:0";
+      b.addEventListener("click", () => applyUpdate(b));
+      const bar = document.createElement("div"); bar.setAttribute("role", "status");
+      bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 12px;padding-top:calc(env(safe-area-inset-top) + 8px);background:#bb8f4c;color:#110f21;font:700 14px/1.3 inherit";
+      bar.append(document.createTextNode("A new version (" + j.version + ") is ready."), b);
+      document.body.prepend(bar);
+    } catch (e) {}
+  }
+  check(); setInterval(check, 30 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+})();
 </script>
 </body>
 </html>
