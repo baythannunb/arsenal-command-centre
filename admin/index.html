@@ -298,7 +298,6 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .irow .il b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irow .il em{flex:none;font-style:normal;font-size:0.75rem;color:var(--mute)}
 .irow.unread .il b{font-weight:700;color:var(--text)}.irow.unread span{color:var(--text)}
 .irow.unread .av{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-@media (max-width:40rem){.isplit{grid-template-columns:4.75rem minmax(0,1fr);gap:0.5rem}.irow{flex-direction:column;gap:0.25rem;padding:0.5rem 0.125rem;text-align:center}.irow .ib{width:100%}.irow .il{display:block}.irow .il em,.irow .ib>span{display:none}.irow .il b{display:block;font-size:0.75rem;font-family:var(--font,inherit)}}
 .itool{display:flex;gap:0.5rem;align-items:center;margin:0 0 0.625rem;flex-wrap:wrap}.itool input{flex:1;min-width:9rem}.itool .seg{flex:none}
 .ilist .irow{background:var(--card2);border-bottom:1px solid var(--line);gap:0.5rem}
 .ilist .irow.unread{background:var(--card)}
@@ -309,13 +308,15 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .irow .ib>span{font-size:0.8125rem;color:var(--mute)}.irow.unread .ib>span{color:var(--text);font-weight:600}
 .irow .new{display:inline-block;text-decoration:none;background:var(--accent);color:var(--accent-ink);font-size:0.6875rem;font-weight:700;padding:0.0625rem 0.5rem;border-radius:62rem;flex:none}
 .irow .il{justify-content:flex-start}.irow .il em{margin-left:auto}
-@media (max-width:40rem){.ilist .irow .av{display:flex}.irow .star,.irow .new{display:none}.ilist .irow{background:var(--card2)}.ilist .irow.unread{background:var(--card)}}
+.msgbub{position:relative;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;min-height:0;cursor:pointer}
+.msgbub[hidden]{display:none}.msgbub b{position:absolute;top:-0.25rem;right:-0.25rem;min-width:1.125rem;height:1.125rem;padding:0 0.25rem;border-radius:62rem;background:#c0392b;color:#fff;font-size:0.6875rem;line-height:1.125rem;text-align:center;font-weight:700}.msgbub b[hidden]{display:none}
+.ihd .btn{white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
+<header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.9.1";
+<script>const APP_VERSION = "3.0.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -535,7 +536,7 @@ const SCREENS = [
 
 /* ---------- views ---------- */
 const app = () => $("#app");
-const WIDE = () => true;
+const WIDE = () => matchMedia("(min-width:40rem)").matches;
 const show = (...n) => { app().replaceChildren(...n.flat().filter(Boolean)); const hs = location.hash.slice(1); app().classList.toggle("wide", WIDE() && (hs === "inbox" || hs.startsWith("chat/"))); if (ME && (hs === "" || hs === "home") && typeof logoEl === "function") { const hd = document.createElement("div"); hd.className = "hero"; hd.append(logoEl(), h("span", { class: "atag", text: "Admin" })); app().prepend(hd); } };
 const stateEl = () => $("#state");
 function fmtDate(s) { try { return new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
@@ -753,7 +754,7 @@ function inboxCard() {
 const fmtT = d => { const x = new Date(d), n = new Date(), t = x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); return x.toDateString() === n.toDateString() ? t : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + t; };
 function viewInbox(selId) {
   const wide = WIDE(), sel = wide ? selId : null;
-  const list = h("div", { class: wide ? "ilist" : "tiles" });
+  const list = h("div", { class: "ilist" });
   const who = r => (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "");
   const short = d => { const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const dd = (n - x) / 864e5; return dd < 6 ? x.toLocaleDateString("en-GB", { weekday: "short" }) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
   const stars = () => { try { return JSON.parse(localStorage.getItem("mmc.admin.stars") || "[]"); } catch (e) { return []; } };
@@ -773,18 +774,19 @@ function viewInbox(selId) {
   const draw = async () => {
     let rows; try { rows = await rpc("club_chat_list"); } catch (e) { list.replaceChildren(h("p", { class: "msg bad", text: e.message })); return; }
     CHATROWS = rows; CHATUNREAD = rows.filter(r => r.unread).length; paint(rows);
-    if (!sel && rows.length && location.hash.slice(1) === "inbox") location.replace("#chat/" + rows[0].id);
+    if (wide && !sel && rows.length && location.hash.slice(1) === "inbox") location.replace("#chat/" + rows[0].id);
   };
   if (CHATROWS.length) paint(CHATROWS);
   draw(); clearInterval(listTimer); listTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 8000);
   const intro = h("p", { class: "hint", text: "These chats can be about someone's mental health. Don't share or screenshot them. Members see your admin name on your replies." });
-  if (!wide) { show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, list); return; }
-  const pane = h("div", { class: "ipane" });
-  if (sel) { (CHATROWS.length ? Promise.resolve() : draw()).then(() => { if (location.hash.slice(1) === "chat/" + sel) { viewChat(sel, pane); setTimeout(draw, 1500); } }); } else pane.append(h("p", { class: "lede", text: "Pick a conversation on the left." }));
   const srch = h("input", { type: "search", placeholder: "Search messages", "aria-label": "Search messages", value: INB.q });
   srch.addEventListener("input", () => { INB.q = srch.value; paint(CHATROWS); });
   const tabs = [["all", "All"], ["unread", "Unread"], ["star", "Starred"]].map(([k, l]) => { const b = h("button", { type: "button", text: l, "aria-pressed": String(INB.f === k) }); b.addEventListener("click", () => { INB.f = k; tabs.forEach(t => t.setAttribute("aria-pressed", String(t === b))); paint(CHATROWS); }); return b; });
-  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, h("div", { class: "itool" }, srch, h("div", { class: "seg" }, ...tabs)), h("div", { class: "isplit" }, list, pane));
+  const tool = h("div", { class: "itool" }, srch, h("div", { class: "seg" }, ...tabs));
+  if (!wide) { show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, tool, list); return; }
+  const pane = h("div", { class: "ipane" });
+  if (sel) { (CHATROWS.length ? Promise.resolve() : draw()).then(() => { if (location.hash.slice(1) === "chat/" + sel) { viewChat(sel, pane); setTimeout(draw, 1500); } }); } else pane.append(h("p", { class: "lede", text: "Pick a conversation on the left." }));
+  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }), intro, tool, h("div", { class: "isplit" }, list, pane));
 }
 function viewChat(id, mount) {
   const info = CHATROWS.find(r => r.id === id), title = info ? (info.who || "Guest") + (info.guest && info.who ? " (guest)" : "") : "Conversation";
@@ -1039,29 +1041,46 @@ handleAuthHash(); boot();
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 function bars() { let c = document.getElementById("bars"); if (!c) { c = document.createElement("div"); c.id = "bars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); try { new ResizeObserver(() => { document.documentElement.style.setProperty("--barh", c.offsetHeight + "px"); document.body.classList.toggle("hasbar", c.offsetHeight > 0); }).observe(c); } catch (e) {} } return c; }
-/* ---------- notification banner: new messages and posts due for WhatsApp, grouped into one bar (never more than two bars with the update bar) ---------- */
+/* ---------- notification bars: one per kind, stacked, with a count; plus the speech bubble in the header ---------- */
 (function () {
-  let dismissed = "";
-  const clear = () => { const o = document.getElementById("actbar"); if (o) o.remove(); };
+  const seen = { m: 0, d: 0 };
+  const clear = id => { const o = document.getElementById(id); if (o) o.remove(); };
+  const bub = () => document.getElementById("msgbub"), cnt = () => document.getElementById("msgcnt");
+  function setBubble(n) {
+    const b = bub(), c = cnt(); if (!b || !c) return;
+    b.hidden = !ME; c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n);
+    b.setAttribute("aria-label", n ? "Messages, " + n + " unread" : "Messages");
+  }
+  window.setMsgBubble = setBubble;
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#msgbub")) { clearAll(); location.hash = "#inbox"; } });
+  let last = { m: 0, d: 0 };
+  function clearAll() { seen.m = last.m; seen.d = last.d; clear("bar-m"); clear("bar-d"); }
+  function bar(id, text, n, openText, target, kind) {
+    clear(id); if (!n || n <= seen[kind]) return;
+    const el = document.createElement("div"); el.id = id; el.setAttribute("role", "status");
+    el.style.cssText = "display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:6px;padding:8px 12px;background:#8d8bc1;color:#110f21;font:700 14px/1.3 inherit";
+    const t = document.createElement("span"); t.textContent = text; t.style.cssText = "flex:1;min-width:0;text-align:center";
+    const open = document.createElement("button"); open.type = "button"; open.className = "btn"; open.textContent = openText;
+    open.style.cssText = "flex:none;min-height:32px;padding:0 12px;background:#110f21;color:#d4cdbe;border:0";
+    open.addEventListener("click", () => { clearAll(); location.hash = target; });
+    const x = document.createElement("button"); x.type = "button"; x.className = "btn"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Dismiss");
+    x.style.cssText = "flex:none;min-height:32px;padding:0 10px;background:transparent;color:#110f21;border:1px solid #110f21";
+    x.addEventListener("click", () => { seen[kind] = n; clear(id); });
+    el.append(t, open, x); bars().append(el);
+  }
   async function poll() {
     if (!ME || !sess || !navigator.onLine || document.visibilityState === "hidden") return;
     let nm = 0, nd = 0;
     try { nm = (await rpc("club_chat_unread_count")) | 0; } catch (e) {}
     try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); nd = dueSession().length; } catch (e) {}
-    const key = nm + "/" + nd; if ((!nm && !nd) || key === dismissed) return clear();
-    const parts = []; if (nm) parts.push(nm + " chat" + (nm > 1 ? "s" : "") + " with new messages"); if (nd) parts.push(nd + " post" + (nd > 1 ? "s" : "") + " to send to WhatsApp");
-    clear();
-    const bar = document.createElement("div"); bar.id = "actbar"; bar.setAttribute("role", "status");
-    bar.style.cssText = "display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;padding:8px 12px;background:#8d8bc1;color:#110f21;font:700 14px/1.3 inherit";
-    const open = document.createElement("button"); open.type = "button"; open.className = "btn"; open.textContent = "Open";
-    open.style.cssText = "min-height:32px;padding:0 12px;margin-left:10px;background:#110f21;color:#d4cdbe;border:0";
-    open.addEventListener("click", () => { location.hash = nm ? "#inbox" : "#home"; });
-    const x = document.createElement("button"); x.type = "button"; x.className = "btn"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Dismiss");
-    x.style.cssText = "min-height:32px;padding:0 10px;margin-left:6px;background:transparent;color:#110f21;border:1px solid #110f21";
-    x.addEventListener("click", () => { dismissed = key; clear(); });
-    bar.append(document.createTextNode(parts.join(" \u00b7 ")), open, x); bars().append(bar);
+    CHATUNREAD = nm; last = { m: nm, d: nd }; setBubble(nm);
+    if (nm < seen.m) seen.m = nm; if (nd < seen.d) seen.d = nd;
+    bar("bar-m", nm + " chat" + (nm > 1 ? "s" : "") + " with new messages", nm, "Open", "#inbox", "m");
+    bar("bar-d", nd + " post" + (nd > 1 ? "s" : "") + " to send to WhatsApp", nd, "Open", "#home", "d");
   }
-  setTimeout(poll, 3000); setInterval(poll, 60 * 1000);
+  window.pollBars = poll;
+  setTimeout(poll, 2500); setInterval(poll, 30 * 1000);
+  addEventListener("hashchange", () => setTimeout(poll, 1500));
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
 })();
 
