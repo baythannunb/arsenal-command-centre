@@ -133,6 +133,7 @@ h1{font-size:34px;margin:4px 0 10px}
 .fld select,.fld textarea{width:100%;border-radius:2px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:10px 12px;font:inherit}
 .fld select{min-height:46px}
 .fld input[type=date],.fld input[type=time]{color-scheme:dark}
+.pn{display:flex;align-items:flex-start;gap:12px;padding:10px 0}.pn input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}.pn label{flex:1;margin:0;font-size:16px;line-height:1.35;text-transform:none;letter-spacing:0;display:block}
 .chk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
 .chk input{width:22px;height:22px;accent-color:var(--accent)}
 .chk label{font-size:16px}
@@ -207,7 +208,7 @@ input[type=file]{width:100%;color:var(--mute)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.1.0";
+<script>const APP_VERSION = "2.1.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -478,7 +479,7 @@ function viewHome() {
   if (ME.role === "helper") {
     const big = (href, t, d) => h("a", { class: "tile", href, style: "padding:22px 16px" }, h("b", { style: "font-size:24px", text: t }), h("span", { style: "font-size:16px", text: d }));
     nodes.push(h("h1", { text: "Hello" }), h("div", { class: "tiles" }, big("#post", "Post", "Write a session update or a post"), big("#inbox", "Messages" + (CHATUNREAD ? " (" + CHATUNREAD + " new)" : ""), "Read and reply to members"), big("#guide/start", "Support guide", "Help if a chat sounds worrying")));
-    nodes.push(pushCard("admin", [["messages", "New messages from members"], ["posts", "Scheduled session post ready for WhatsApp"]], rpc));
+    nodes.push(pushCard("admin", [["messages", "New messages from members"], ["posts", "Session post ready to send"]], rpc));
     nodes.push(h("div", { class: "btns" }, btn("Sign out", signOut)), h("p", { class: "hint", text: "Version " + APP_VERSION }));
     show(...nodes); return;
   }
@@ -515,7 +516,13 @@ function viewHome() {
   { const pw = h("input", { id: "cpw", type: "password", autocomplete: "new-password" }), pm = h("p", { class: "msg", role: "status" });
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Change password" }), h("div", { class: "fld" }, h("label", { for: "cpw", text: "New password (8+ characters)" }), pw),
       h("div", { class: "btns" }, btn("Save password", async () => { if (pw.value.length < 8) { pm.textContent = "Use at least 8 characters."; pm.className = "msg bad"; return; } try { await authFetch("/user", { password: pw.value }, await freshToken(), "PUT"); pw.value = ""; pm.textContent = "Password changed."; pm.className = "msg ok"; } catch (x) { pm.textContent = x.message; pm.className = "msg bad"; } })), pm)); }
-  nodes.push(pushCard("admin", [["messages", "New messages from members"], ["posts", "Scheduled session post ready for WhatsApp"]], rpc));
+  nodes.push(pushCard("admin", [["messages", "New messages from members"], ["posts", "Session post ready to send"]], rpc));
+  if (ME.role === "master") {
+    const bm = h("p", { class: "msg", role: "status" }), fi = h("input", { type: "file", accept: "application/json,.json", style: "display:none" });
+    fi.addEventListener("change", async () => { const f = fi.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.app !== "mentality-club" || typeof j.content !== "object") throw new Error("That isn't a club backup file."); if (!confirm("Load this backup into your draft? Your current draft will be replaced. Nothing goes live until you publish.")) return; for (const k of Object.keys(j.content)) await rpc("club_save_draft", { p_key: k, p_data: j.content[k] }); await loadAll(); flash = { ok: true, text: "Backup loaded into your draft. Check it, then publish." }; render(); } catch (x) { bm.textContent = x.message; bm.className = "msg bad"; } });
+    nodes.push(h("div", { class: "card" }, h("h2", { text: "Backup" }), h("p", { class: "lede", text: "Save all the app's pages and settings to a file. This does not include messages or member accounts." }),
+      h("div", { class: "btns" }, btn("Download backup", () => { const blob = new Blob([JSON.stringify({ app: "mentality-club", saved: new Date().toISOString(), content: DRAFT }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "mentality-club-backup-" + new Date().toISOString().slice(0, 10) + ".json" }); document.body.append(a); a.click(); a.remove(); bm.textContent = "Saved to your downloads."; bm.className = "msg ok"; }), btn("Restore from a file", () => fi.click())), fi, bm));
+  }
   nodes.push(h("div", { class: "card" }, h("h2", { text: "This app" }), h("div", { class: "kv" }, h("span", { text: "Admin app version" }), h("span", { text: APP_VERSION })), h("div", { class: "kv" }, h("span", { text: "Signed in as" }), h("span", { text: ME.email + " (" + ME.role + ")" })),
     h("div", { class: "btns" }, h("a", { class: "btn", href: MEMBER_URL, text: "Open the member app" }), btn("Check for updates", checkUpdate), btn("Sign out", signOut)), h("p", { class: "numline", id: "up", role: "status" })));
   show(...nodes);
@@ -870,7 +877,7 @@ async function boot() {
 handleAuthHash(); boot();
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
-function bars() { let c = document.getElementById("bars"); if (!c) { c = document.createElement("div"); c.id = "bars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
+function bars() { let c = document.getElementById("bars"); if (!c) { c = document.createElement("div"); c.id = "bars"; c.style.cssText = "position:sticky;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
 /* ---------- notification banner: new messages and posts due for WhatsApp, grouped into one bar (never more than two bars with the update bar) ---------- */
 (function () {
   let dismissed = "";
@@ -924,7 +931,7 @@ function pushCard(kind, types, call) {
             const kr = await fetch(PUSH_FN, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "key" }) });
             const key = (await kr.json()).key; if (!key) throw new Error("Couldn't get set up. Try again in a minute.");
             const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} }
-            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = true);
+            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = false);
             await call("club_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_kind: kind, p_token: kind === "member" ? chatToken() : null, p_prefs: prefs });
             await draw();
           } catch (e) { on.disabled = false; say(e.message || "Couldn't turn on notifications."); }
@@ -932,11 +939,11 @@ function pushCard(kind, types, call) {
         kids.push(h("p", { class: "lede", text: "Get a buzz on this phone even when the app is closed. Notifications never show the words of a message." }), h("div", { class: "btns" }, on));
       } else {
         let prefs = {}; try { prefs = (await call("club_push_get", { p_endpoint: sub.endpoint })) || {}; } catch (e) {}
-        kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Choose which ones you get:" }));
+        kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Tick the ones you want. They all start unticked." }));
         types.forEach(([k, label]) => {
-          const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] !== false;
+          const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] === true;
           c.addEventListener("change", async () => { prefs[k] = c.checked; try { await call("club_push_prefs", { p_endpoint: sub.endpoint, p_prefs: prefs }); say("Saved.", true); } catch (e) { say(e.message); } });
-          kids.push(h("div", { class: "chk" }, c, h("label", { for: id, text: label })));
+          kids.push(h("div", { class: "pn" }, c, h("label", { for: id, text: label })));
         });
         const off = h("button", { class: "btn", type: "button", text: "Turn off on this phone" });
         off.addEventListener("click", async () => { try { await call("club_push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); await draw(); } catch (e) { say(e.message); } });

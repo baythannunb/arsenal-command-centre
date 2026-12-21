@@ -107,6 +107,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .chatwrap{display:flex;flex-direction:column}.chatlist{height:min(30vh,260px);overflow-y:auto;border:1px solid var(--line);border-radius:2px;background:var(--card);padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .bub{max-width:82%;padding:8px 11px;border-radius:2px;font-size:15.5px;line-height:1.4}.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.bub .bt{display:block;font-size:11px;opacity:.65;margin-top:3px}.bub .bn{display:block;font-size:12px;font-weight:700;color:var(--amber);margin-bottom:2px}
 .bub.me{align-self:flex-end;background:var(--accent);color:#110f21}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+.pn{display:flex;align-items:flex-start;gap:12px;padding:10px 0}.pn input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}.pn label{flex:1;margin:0;font-size:16px;line-height:1.35;text-transform:none;letter-spacing:0;display:block}
 .chk{display:flex;align-items:center;gap:10px;margin:10px 0}.chk input{width:22px;height:22px;flex:none}.chk label{font-size:16px}
 .chatbox{display:flex;gap:8px}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--nav);color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
@@ -162,7 +163,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "2.0.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -535,6 +536,11 @@ async function renderSettings() {
     so.addEventListener("click", async () => { try { await authFetch("/logout", null, sess.access_token); } catch (e) {} dropSess(); authNotice = null; acct.mode = "in"; renderAll(); renderSettings(); });
     org.append(h("div", { class: "btns" }, ch, so));
   } else if (acct.mode === "new") {
+    org.append(h("details", { class: "numline", open: "open", style: "margin:0 0 14px" }, h("summary", { style: "font-weight:700;cursor:pointer", text: "Before you sign up: what to know" }),
+      h("p", { text: "What we keep: your username and an encrypted password and PIN. No email, real name or phone number." }),
+      h("p", { text: "Messages you send to the organisers are stored so they can reply. They are read by organisers, not watched all the time, and are deleted after 90 days without a new message. Your check-in notes stay on your phone only." }),
+      h("p", { style: "font-weight:700", text: "Do" }), h("p", { text: "Be kind and honest. Keep your PIN safe. Use Help or call 999 if you or someone else is in danger." }),
+      h("p", { style: "font-weight:700", text: "Don't" }), h("p", { text: "Don't use the chat for emergencies, because replies can take time. Don't share other people's private details. No abuse or hate." })));
     org.append(h("p", { class: "lede", text: "Pick a username. It's what others see, so it doesn't need to be your real name. No email needed." }),
       form([fld("nu", "Username (letters, numbers, _)", "text", "username"), fld("np", "Password (8+ characters)", "password", "new-password"), pinFld("npin", "4-digit PIN (for if you forget your password)"), h("div", { class: "btns" }, sub("Create account"), link("I have an account", "in"))], async () => {
         const u = $("#nu").value.trim().toLowerCase(), p = $("#np").value, pin = $("#npin").value;
@@ -599,7 +605,7 @@ if (!PREVIEW && "serviceWorker" in navigator && location.protocol === "https:") 
 
 
 /* ---------- message the organisers ---------- */
-function mbars() { let c = document.getElementById("mbars"); if (!c) { c = document.createElement("div"); c.id = "mbars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
+function mbars() { let c = document.getElementById("mbars"); if (!c) { c = document.createElement("div"); c.id = "mbars"; c.style.cssText = "position:sticky;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
 /* ---------- chat with the organisers (Messages tab) ---------- */
 const CHAT_KEY = "mmc.chat";
 function chatToken() {
@@ -715,7 +721,7 @@ function pushCard(kind, types, call) {
             const kr = await fetch(PUSH_FN, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ action: "key" }) });
             const key = (await kr.json()).key; if (!key) throw new Error("Couldn't get set up. Try again in a minute.");
             const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} }
-            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = true);
+            const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }), j = s.toJSON(), prefs = {}; types.forEach(t => prefs[t[0]] = false);
             await call("club_push_subscribe", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_kind: kind, p_token: kind === "member" ? chatToken() : null, p_prefs: prefs });
             await draw();
           } catch (e) { on.disabled = false; say(e.message || "Couldn't turn on notifications."); }
@@ -723,11 +729,11 @@ function pushCard(kind, types, call) {
         kids.push(h("p", { class: "lede", text: "Get a buzz on this phone even when the app is closed. Notifications never show the words of a message." }), h("div", { class: "btns" }, on));
       } else {
         let prefs = {}; try { prefs = (await call("club_push_get", { p_endpoint: sub.endpoint })) || {}; } catch (e) {}
-        kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Choose which ones you get:" }));
+        kids.push(h("p", { class: "lede", text: "Notifications are on for this phone. Tick the ones you want. They all start unticked." }));
         types.forEach(([k, label]) => {
-          const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] !== false;
+          const id = "pn-" + k, c = h("input", { id, type: "checkbox" }); c.checked = prefs[k] === true;
           c.addEventListener("change", async () => { prefs[k] = c.checked; try { await call("club_push_prefs", { p_endpoint: sub.endpoint, p_prefs: prefs }); say("Saved.", true); } catch (e) { say(e.message); } });
-          kids.push(h("div", { class: "chk" }, c, h("label", { for: id, text: label })));
+          kids.push(h("div", { class: "pn" }, c, h("label", { for: id, text: label })));
         });
         const off = h("button", { class: "btn", type: "button", text: "Turn off on this phone" });
         off.addEventListener("click", async () => { try { await call("club_push_unsubscribe", { p_endpoint: sub.endpoint }); await sub.unsubscribe(); await draw(); } catch (e) { say(e.message); } });
