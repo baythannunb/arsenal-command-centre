@@ -195,13 +195,14 @@ input[type=file]{width:100%;color:var(--mute)}
 .dest{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.dest li{padding:5px 0 5px 22px;position:relative}.dest li:before{content:"\2713";position:absolute;left:0;color:var(--good)}.dest li.off{color:var(--mute)}.dest li.off:before{content:"\2013";color:var(--mute)}
 .chk{display:flex;gap:8px;align-items:flex-start;padding:8px 0;font-size:14px;color:var(--text)}.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
 .fld[hidden]{display:none}
+.unread{border-left:3px solid var(--amber)}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag">Admin</span></div></header>
 <main class="view" id="app"></main>
 <script>
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -271,11 +272,12 @@ function handleAuthHash() {
 }
 
 /* ---------- data ---------- */
-let ME = null, PUB = {}, DRAFT = {}, WORK = {}, PUBVER = 0, flash = null, POSTS = [], WAFILE = null, PVPOST = null;
+let ME = null, PUB = {}, DRAFT = {}, WORK = {}, PUBVER = 0, flash = null, POSTS = [], WAFILE = null, PVPOST = null, MSGS = [];
 async function loadAll() {
   const [d, p] = await Promise.all([api("/rest/v1/club_draft?select=key,data"), api("/rest/v1/club_published?select=key,data,version")]);
   DRAFT = {}; d.forEach(r => DRAFT[r.key] = r.data);
   try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); } catch (e) { POSTS = []; }
+  try { MSGS = await api("/rest/v1/club_messages?select=*&order=created_at.desc&limit=100"); } catch (e) { MSGS = []; }
   PUB = {}; PUBVER = 0; p.forEach(r => { PUB[r.key] = r.data; PUBVER = Math.max(PUBVER, r.version | 0); });
 }
 async function loadRole() {
@@ -450,7 +452,7 @@ function viewHome() {
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Choose a new password" }), h("div", { class: "fld" }, h("label", { for: "pw-new", text: "New password" }), nw),
       h("div", { class: "btns" }, btn("Save password", async () => { if (nw.value.length < 8) { m.textContent = "Use at least 8 characters."; m.className = "msg bad"; return; } try { await authFetch("/user", { password: nw.value }, await freshToken(), "PUT"); authNotice = null; flash = { ok: true, text: "Password changed." }; render(); } catch (x) { m.textContent = x.message; m.className = "msg bad"; } }, "primary")), m));
   }
-  nodes.push(postCard());
+  nodes.push(postCard(), inboxCard());
   // publish panel
   const pub = h("div", { class: "card pubcard" }, h("h2", { text: "Publishing" }));
   const pvBtn = btn("Preview", () => openPreview());
@@ -526,6 +528,49 @@ async function viewHistory() {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Version history" }), h("p", { class: "lede", text: "Restoring loads an old version into your draft. You can look it over, then publish it." }),
     h("div", { class: "card" }, rows.map(r => h("div", { class: "ver" }, h("div", {}, h("b", { text: "Version " + r.version + (r.version === PUBVER ? " (live)" : "") }), h("div", { class: "hint", text: [fmtDate(r.created_at), r.label, r.note].filter(Boolean).join(" · ") })),
       r.version === PUBVER ? null : btn("Restore", async () => { if (!confirm("Load version " + r.version + " into your draft? Your current draft will be replaced.")) return; try { await rpc("club_restore_to_draft", { p_version: r.version }); await loadAll(); flash = { ok: true, text: "Version " + r.version + " is in your draft. Check it, then publish." }; location.hash = "#home"; render(); } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } })))), msg);
+}
+
+/* ---------- inbox: messages from members ---------- */
+function inboxCard() {
+  const n = MSGS.filter(m => m.status === "new").length;
+  return h("div", { class: "card" }, h("h2", { text: "Messages" }),
+    h("p", { class: "lede", text: n ? n + " waiting for a reply or to be marked done." : "Nothing waiting. Messages from members show here." }),
+    h("div", { class: "btns" }, h("a", { class: "btn" + (n ? " primary" : ""), href: "#inbox", text: n ? "Open inbox (" + n + ")" : "Open inbox" })));
+}
+function contactLinks(c) {
+  if (!c) return [];
+  const t = c.trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return [h("a", { class: "btn", href: "mailto:" + t, text: "Email" })];
+  const d = t.replace(/[^\d+]/g, "");
+  if (d.replace(/\D/g, "").length >= 9) {
+    let w = d.replace(/^\+/, ""); if (w.startsWith("00")) w = w.slice(2); else if (w.startsWith("0")) w = "44" + w.slice(1);
+    return [h("a", { class: "btn", href: "tel:" + d, text: "Call" }), h("a", { class: "btn", href: "https://wa.me/" + w, target: "_blank", rel: "noopener", text: "WhatsApp" })];
+  }
+  return [];
+}
+function viewInbox() {
+  const list = h("div");
+  const drawList = () => {
+    if (!MSGS.length) { list.replaceChildren(h("p", { class: "lede", text: "No messages yet. They are deleted automatically after 90 days." })); return; }
+    list.replaceChildren(...MSGS.map(m => {
+      const reply = h("textarea", { rows: "3", maxlength: "2000", placeholder: "Write a reply. The member can read it in the app." }); reply.value = m.reply || "";
+      const note = h("p", { class: "msg", role: "status" });
+      let armed = false;
+      const saveBtn = btn("Save reply", async () => { try { await rpc("club_message_reply", { p_id: m.id, p_reply: reply.value, p_done: m.status === "done" }); m.reply = reply.value.trim() || null; note.textContent = "Reply saved. The member sees it next time they open their messages."; note.className = "msg ok"; } catch (e) { note.textContent = e.message; note.className = "msg bad"; } });
+      const doneBtn = btn(m.status === "done" ? "Reopen" : "Mark done", async () => { try { await rpc("club_message_reply", { p_id: m.id, p_reply: null, p_done: m.status !== "done" }); m.status = m.status === "done" ? "new" : "done"; drawList(); } catch (e) { note.textContent = e.message; note.className = "msg bad"; } });
+      const del = btn("Delete", async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete for good"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 4000); return; } try { await rpc("club_message_delete", { p_id: m.id }); MSGS = MSGS.filter(x => x.id !== m.id); drawList(); } catch (e) { note.textContent = e.message; note.className = "msg bad"; } });
+      return h("div", { class: "card" + (m.status === "new" ? " unread" : "") },
+        h("p", { class: "hint", text: fmtDate(m.created_at) + " · " + (m.name || "No name given") + (m.status === "done" ? " · Done" : " · New") }),
+        h("p", { style: "white-space:pre-line", text: m.body }),
+        m.contact ? h("p", { class: "hint", text: "Contact: " + m.contact }) : h("p", { class: "hint", text: "No contact details. They can only read a reply in the app." }),
+        h("div", { class: "btns" }, ...contactLinks(m.contact)),
+        h("div", { class: "fld" }, h("label", { text: "Reply in the app" }), reply),
+        h("div", { class: "btns" }, saveBtn, doneBtn, del), note);
+    }));
+  };
+  drawList();
+  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "‹ Back" })), h("h1", { text: "Messages" }),
+    h("p", { class: "hint", text: "These messages can be about someone's mental health. Don't share or screenshot them. If someone may be in danger, tell them to call 999, or Samaritans on 116 123." }), list);
 }
 
 /* ---------- posts: session updates and general posts ---------- */
@@ -700,6 +745,7 @@ function render() {
   if (!hs.startsWith("s/")) WORK = {};
   if (hs.startsWith("s/")) viewScreen(hs.slice(2));
   else if (hs === "post") viewPost();
+  else if (hs === "inbox") viewInbox();
   else if (hs === "team" && ME.role === "master") viewTeam();
   else if (hs === "history" && ME.role === "master") viewHistory();
   else viewHome();

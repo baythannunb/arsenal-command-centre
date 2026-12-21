@@ -152,7 +152,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -303,6 +303,7 @@ function renderHome() {
     }
   });
   const pc = postCard(); if (pc) cards.unshift(pc);
+  cards.push(msgCard());
   el.replaceChildren(...cards);
 }
 
@@ -392,6 +393,7 @@ function renderHelp() {
     h("div", {}, items.map(x => h("div", { class: "help" + (x.urgent ? " urgent" : "") }, h("h3", { text: x.name }), h("p", { text: fill(x.blurb) }),
       x.tel ? h("a", { class: "big", href: "tel:" + fill(x.tel).replace(/\s/g, ""), text: fill(x.number || x.tel) }) : null,
       x.url ? h("a", { class: "btn", style: "margin-top:10px", href: x.url, target: "_blank", rel: "noopener", text: x.label || x.url }) : null))),
+    msgCard(),
     h("p", { class: "lede", style: "font-size:14px", text: "If a number won't dial from here, type it into your phone's keypad." }));
 }
 
@@ -503,7 +505,7 @@ async function renderSettings() {
   body.replaceChildren(...cards);
 }
 let lastFocus = null;
-function openSettings() { lastFocus = document.activeElement; $("#sheet").hidden = false; document.body.classList.add("lock"); renderSettings(); $("#sheet-close").focus(); }
+function openSettings() { $(".sheet-top h1").textContent = "Settings"; lastFocus = document.activeElement; $("#sheet").hidden = false; document.body.classList.add("lock"); renderSettings(); $("#sheet-close").focus(); }
 function closeSettings() { $("#sheet").hidden = true; document.body.classList.remove("lock"); authNotice = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 $("#gear").addEventListener("click", openSettings);
 $("#sheet-close").addEventListener("click", closeSettings);
@@ -530,6 +532,66 @@ setInterval(() => { if (!$("#v-home").hidden) renderHome(); }, 60000);
 
 if (!PREVIEW && "serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
+
+
+/* ---------- message the organisers ---------- */
+const MSG_KEY = "mmc.msgs";
+async function msgRpc(fn, args) {
+  const r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && (j.message || j.msg)) || "Couldn't send that. Please check your connection and try again.");
+  return j;
+}
+function msgCard() {
+  const b = h("button", { class: "btn primary", type: "button", text: "Message the organisers" });
+  b.addEventListener("click", openMessages);
+  return h("div", { class: "card" }, h("h2", { text: "Message the organisers" }), h("p", { class: "lede", text: "Write to us privately. Only the organisers see it. You don't need an account." }), h("div", { class: "btns" }, b));
+}
+function openMessages() {
+  lastFocus = document.activeElement; $("#sheet").hidden = false; document.body.classList.add("lock");
+  $(".sheet-top h1").textContent = "Message us"; renderMessages(); $("#sheet-close").focus();
+}
+async function renderMessages(note) {
+  const body = $("#set-body");
+  const safe = h("div", { class: "help urgent" }, h("h3", { text: "Not for emergencies" }),
+    h("p", { text: "We don't watch messages around the clock. If you're in danger right now, call 999. To talk to someone straight away, call Samaritans free on 116 123." }),
+    h("a", { class: "big", href: "tel:116123", text: "116 123" }));
+  const ta = h("textarea", { id: "mm-body", rows: "6", maxlength: "2000", placeholder: "Write your message", style: "width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit" });
+  const nm = h("input", { id: "mm-name", type: "text", maxlength: "60", autocomplete: "off" }), ct = h("input", { id: "mm-contact", type: "text", maxlength: "120", autocomplete: "off" });
+  const out = h("p", { class: "msg", role: "status", text: note || "" }); if (note) out.className = "msg ok";
+  const send = h("button", { class: "btn primary", type: "button", text: "Send" });
+  send.addEventListener("click", async () => {
+    const t = ta.value.trim(); if (!t) { out.textContent = "Write a message first."; out.className = "msg bad"; return; }
+    if (PREVIEW) { out.textContent = "Sending is switched off in preview."; out.className = "msg bad"; return; }
+    send.disabled = true; out.className = "msg"; out.textContent = "Sending…";
+    try {
+      const r = await msgRpc("club_message_send", { p_body: t, p_name: nm.value, p_contact: ct.value });
+      const a = store.get(MSG_KEY, []); a.unshift(r.token); store.set(MSG_KEY, a.slice(0, 5));
+      renderMessages("Sent. The organisers will see it. If you left a way to reach you, we'll use it. You can also check back here for a reply.");
+    } catch (e) { send.disabled = false; out.textContent = e.message; out.className = "msg bad"; }
+  });
+  const form = h("div", { class: "card" }, h("h2", { text: "Your message" }),
+    h("div", { class: "fld" }, h("label", { for: "mm-body", text: "What would you like to tell us?" }), ta),
+    h("div", { class: "fld" }, h("label", { for: "mm-name", text: "Your name (optional)" }), nm),
+    h("div", { class: "fld" }, h("label", { for: "mm-contact", text: "How can we reach you? Phone, WhatsApp or email (optional)" }), ct),
+    h("p", { class: "lede", style: "font-size:14px", text: "Without a way to reach you, we can only answer here. Messages are deleted after 90 days." }),
+    h("div", { class: "btns" }, send), out);
+  const cards = [safe, form];
+  const tokens = store.get(MSG_KEY, []);
+  if (tokens.length) {
+    const hist = h("div", { class: "card" }, h("h2", { text: "Your messages" }), h("p", { class: "lede", text: "Loading…" }));
+    cards.push(hist);
+    (async () => {
+      const rows = [];
+      for (const t of tokens) { try { const j = await msgRpc("club_message_get", { p_token: t }); if (j) rows.push(j); } catch (e) {} }
+      hist.replaceChildren(h("h2", { text: "Your messages" }), ...(rows.length ? rows.map(j => h("div", { class: "help" },
+        h("p", { style: "opacity:.7;font-size:13px", text: new Date(j.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + (j.reply ? " · Replied" : " · Waiting for a reply") }),
+        h("p", { style: "white-space:pre-line", text: j.body }),
+        j.reply ? h("p", { style: "white-space:pre-line;border-left:3px solid var(--accent);padding-left:10px;margin-top:8px", text: "Organisers: " + j.reply }) : null)) : [h("p", { class: "lede", text: "Nothing to show yet." })]));
+    })();
+  }
+  body.replaceChildren(...cards);
+}
 
 /* ---------- update banner: tells you when a new version is ready ---------- */
 (function () {
