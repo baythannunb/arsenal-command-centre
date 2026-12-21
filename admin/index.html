@@ -207,7 +207,7 @@ input[type=file]{width:100%;color:var(--mute)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "1.9.0";
+<script>const APP_VERSION = "1.9.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -599,7 +599,7 @@ function viewInbox() {
       h("b", { text: (r.who || "Guest") + (r.guest && r.who ? " (guest)" : "") + (r.unread ? "  \u25cf" : "") }), h("span", { text: (r.last_sender === "admin" ? "You: " : "") + (r.last || "") }), h("span", { class: "hint", style: "display:block", text: fmtT(r.last_at) }))) :
       [h("p", { class: "lede", text: "No conversations yet. They are deleted automatically after 90 days of no messages." })]));
   };
-  draw(); clearInterval(chatTimer); chatTimer = setInterval(draw, 8000);
+  draw(); clearInterval(chatTimer); chatTimer = setInterval(draw, 5000);
   show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), h("h1", { text: "Messages" }),
     h("p", { class: "hint", text: "These chats can be about someone's mental health. Don't share or screenshot them. Members see your admin name on your replies." }), list);
 }
@@ -618,7 +618,7 @@ function viewChat(id) {
   const go = async () => { const t = ta.value.trim(); if (!t) return; try { await rpc("club_chat_reply", { p_chat: id, p_body: t }); ta.value = ""; note.textContent = ""; await draw(true); } catch (e) { note.textContent = e.message; note.className = "msg bad"; } };
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
   const del = btn("Delete chat", async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete for good"; setTimeout(() => { armed = false; del.textContent = "Delete chat"; }, 4000); return; } try { await rpc("club_chat_delete", { p_chat: id }); location.hash = "#inbox"; } catch (e) { note.textContent = e.message; note.className = "msg bad"; } }, "danger");
-  draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 4000);
+  draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 3000);
   show(h("p", { class: "hint" }, h("a", { href: "#inbox", text: "\u2039 All messages" })), h("h1", { text: title }), list,
     h("div", { class: "chatbox" }, ta, btn("Send reply", go, "primary")), note, h("div", { class: "btns" }, del));
 }
@@ -830,7 +830,8 @@ function bars() { let c = document.getElementById("bars"); if (!c) { c = documen
     if (!ME || !sess || !navigator.onLine || document.visibilityState === "hidden") return;
     let nm = 0, nd = 0;
     try { nm = (await rpc("club_chat_unread_count")) | 0; } catch (e) {}
-    try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); nd = dueSession().length; } catch (e) {}
+    if (!window.__pp || Date.now() - window.__pp > 60000) { window.__pp = Date.now(); try { POSTS = await api("/rest/v1/club_posts?select=*&order=publish_at.desc&limit=20"); } catch (e) {} }
+    nd = dueSession().length;
     const key = nm + "/" + nd; if ((!nm && !nd) || key === dismissed) return clear();
     const parts = []; if (nm) parts.push(nm + " chat" + (nm > 1 ? "s" : "") + " with new messages"); if (nd) parts.push(nd + " post" + (nd > 1 ? "s" : "") + " to send to WhatsApp");
     clear();
@@ -844,7 +845,7 @@ function bars() { let c = document.getElementById("bars"); if (!c) { c = documen
     x.addEventListener("click", () => { dismissed = key; clear(); });
     bar.append(document.createTextNode(parts.join(" \u00b7 ")), open, x); bars().append(bar);
   }
-  setTimeout(poll, 3000); setInterval(poll, 60 * 1000);
+  setTimeout(poll, 3000); setInterval(poll, 5000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
 })();
 

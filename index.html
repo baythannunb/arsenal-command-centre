@@ -161,7 +161,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -638,7 +638,7 @@ async function loadChat() {
 function startChat() {
   buildChat(); chatLast = -1;
   if (PREVIEW) { drawChat([{ id: 1, sender: "member", body: "Hi, can I bring a friend on Tuesday?", at: new Date().toISOString() }, { id: 2, sender: "admin", admin_name: "admin.name", body: "Of course. See you there.", at: new Date().toISOString() }], true); return; }
-  loadChat(); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") loadChat(); }, 4000);
+  loadChat(); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") loadChat(); }, 3000);
 }
 function stopChat() { clearInterval(chatTimer); chatTimer = null; }
 function buildChat() {
@@ -683,7 +683,7 @@ async function msgPoll() {
   x.addEventListener("click", () => { msgDismissed = key; rm(); });
   bar.append(document.createTextNode((n > 1 ? n + " new messages" : "New message") + " from " + (j.from || "the organisers")), rd, x); mbars().append(bar);
 }
-setTimeout(msgPoll, 2500); setInterval(msgPoll, 60 * 1000);
+setTimeout(msgPoll, 2500); setInterval(() => { if (document.visibilityState === "visible") msgPoll(); }, 5000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msgPoll(); });
 addEventListener("hashchange", () => setTimeout(msgPoll, 300));
 
