@@ -232,7 +232,7 @@ html[data-theme=light] #welcome{background-image:none}
 
 <script>
 
-const APP_VERSION = "2.3.1";
+const APP_VERSION = "2.3.2";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -874,12 +874,12 @@ function logoEl(cls) { const d = document.createElement("div"); d.className = "l
   const ensureHero = () => { const home = $("#v-home"); if (home && !home.querySelector(".hero")) { const hd = document.createElement("div"); hd.className = "hero"; hd.append(logoEl()); home.prepend(hd); } };
   const _rh = renderHome; renderHome = function () { _rh.apply(this, arguments); ensureHero(); }; ensureHero();
   const seen = null;
-  const welcomed = (() => { try { return localStorage.getItem("mmc.welcomed"); } catch (e) { return "1"; } })();
+  const welcomed = (() => { try { return localStorage.getItem("mmc.welcomed2"); } catch (e) { return "1"; } })();
   const welcome = () => {
     if (welcomed) return;
     const w = document.createElement("div"); w.id = "welcome"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Welcome");
     const go = h("button", { class: "btn primary", type: "button", text: "Continue" });
-    go.addEventListener("click", () => { try { localStorage.setItem("mmc.welcomed", "1"); } catch (e) {} w.classList.add("out"); setTimeout(() => w.remove(), 650); });
+    go.addEventListener("click", () => { try { localStorage.setItem("mmc.welcomed2", "1"); } catch (e) {} w.classList.add("out"); setTimeout(() => w.remove(), 650); });
     w.append(logoEl(), h("h1", { text: "Welcome", style: "text-align:center;margin:6px 0 4px" }), h("p", { class: "lede", style: "text-align:center", text: "Choose how you'd like the app to look. You can change this any time in Settings." }), prefsCard(), h("div", { class: "btns", style: "justify-content:center" }, go));
     document.body.append(w);
   };
