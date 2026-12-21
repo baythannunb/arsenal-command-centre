@@ -290,12 +290,13 @@ html{background:var(--bg)}
 .irow.unread b{color:var(--accent)}
 .ihd{display:flex;justify-content:space-between;align-items:center;gap:0.5rem}.ihd h2{margin:0}
 .ipane .chatlist{height:min(50vh,28rem)}
+body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.7.1";
+<script>const APP_VERSION = "2.7.2";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -1001,7 +1002,7 @@ async function boot() {
 handleAuthHash(); boot();
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
-function bars() { let c = document.getElementById("bars"); if (!c) { c = document.createElement("div"); c.id = "bars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); } return c; }
+function bars() { let c = document.getElementById("bars"); if (!c) { c = document.createElement("div"); c.id = "bars"; c.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;display:flex;flex-direction:column"; document.body.prepend(c); try { new ResizeObserver(() => document.documentElement.style.setProperty("--barh", c.offsetHeight + "px")).observe(c); } catch (e) {} } return c; }
 /* ---------- notification banner: new messages and posts due for WhatsApp, grouped into one bar (never more than two bars with the update bar) ---------- */
 (function () {
   let dismissed = "";
