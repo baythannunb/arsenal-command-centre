@@ -152,7 +152,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.2";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -274,7 +274,7 @@ function postCard() {
   if (!POST) return null;
   const age = (Date.now() - new Date(POST.publish_at)) / 864e5;
   if (!PREVIEW && age > 21) return null;
-  const m = POST.media_path ? SB_URL + "/storage/v1/object/public/club-media/" + POST.media_path : null;
+  const m = POST._url ? POST._url : POST.media_path ? SB_URL + "/storage/v1/object/public/club-media/" + POST.media_path : null;
   let when = ""; try { when = new Date(POST.publish_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); } catch (e) {}
   return h("div", { class: "card" }, h("div", { class: "eyebrow", text: "Latest update · " + when }),
     m && POST.media_type === "video" ? h("video", { src: m, controls: "", playsinline: "", preload: "metadata", style: "width:100%;margin-top:8px;border:1px solid var(--line);background:#000" }) : null,
@@ -516,6 +516,7 @@ function renderChrome() {
   const b = C.brand || DEFAULT.brand;
   $("#br-name").textContent = b.name; $("#br-tag").textContent = b.tagline || ""; document.title = b.name; $("#brand-link").setAttribute("aria-label", b.name + ", home");
   const lines = ((C.footer && C.footer.lines) || []).map(t => h("p", { text: t }));
+  lines.unshift(h("p", {}, h("a", { href: "https://www.mentalitymensclub.co.uk", target: "_blank", rel: "noopener", style: "color:var(--accent)", text: "Visit our website: mentalitymensclub.co.uk" })));
   if (F("version_footer")) lines.push(h("p", { style: "opacity:.7", text: "App version " + APP_VERSION + " · content " + contentVersion }));
   $("#foot").replaceChildren(...lines);
 }
