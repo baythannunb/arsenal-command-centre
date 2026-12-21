@@ -6,6 +6,7 @@
 <title>Mentality Men's Club</title>
 <meta name="description" content="Free peer support for men in Rayleigh, Essex. Next session, a first-night guide, calming tools and UK helplines.">
 <meta name="theme-color" content="#110f21">
+<script>try{var p=JSON.parse(localStorage.getItem("mmc.prefs")||"{}"),l=p.theme==="light"||(p.theme==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.theme=l?"light":"dark";if(p.size==="large")document.documentElement.style.zoom="1.15";if(p.size==="xlarge")document.documentElement.style.zoom="1.3"}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mentality">
@@ -18,6 +19,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=League+Gothic&display=swap">
 <style>
 :root{--bg:#110f21;--card:#18162e;--card2:#211e3b;--line:#2e2b50;--text:#d4cdbe;--mute:#8f8fa8;--accent:#8d8bc1;--accent-ink:#110f21;--amber:#bb8f4c;--good:#76ab8f;--alert:#ca7784;--r:2px;--nav:70px;--head:"League Gothic","Arial Narrow",Impact,sans-serif;color-scheme:dark}
+html[data-theme=light]{--bg:#f6f3ec;--card:#ffffff;--card2:#ece8de;--line:#d5cfc0;--text:#231f33;--mute:#5f5c73;--accent:#5d5ba0;--accent-ink:#ffffff;--amber:#8a6425;--good:#3b7358;--alert:#a8404f;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px)}
@@ -106,7 +108,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 .nav a{position:relative}.nav a .dot{position:absolute;top:8px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--alert);border:1px solid var(--card)}
 .chatwrap{display:flex;flex-direction:column}.chatlist{height:min(30vh,260px);overflow-y:auto;border:1px solid var(--line);border-radius:2px;background:var(--card);padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .bub{max-width:82%;padding:8px 11px;border-radius:2px;font-size:15.5px;line-height:1.4}.bub p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.bub .bt{display:block;font-size:11px;opacity:.65;margin-top:3px}.bub .bn{display:block;font-size:12px;font-weight:700;color:var(--amber);margin-bottom:2px}
-.bub.me{align-self:flex-end;background:var(--accent);color:#110f21}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+.bub.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}.bub.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
 .pn{display:flex;align-items:flex-start;gap:12px;padding:10px 0}.pn input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}.pn label{flex:1;margin:0;font-size:16px;line-height:1.35;text-transform:none;letter-spacing:0;display:block}
 .chk{display:flex;align-items:center;gap:10px;margin:10px 0}.chk input{width:22px;height:22px;flex:none}.chk label{font-size:16px}
 .chatbox{display:flex;gap:8px}
@@ -163,7 +165,7 @@ textarea{width:100%;min-height:84px;resize:vertical;border-radius:2px;border:1px
 
 <script>
 
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -572,7 +574,7 @@ async function renderSettings() {
       }));
   }
   org.append(h("p", { class: "msg", id: "set-msg", role: "status" }));
-  cards.push(app, pushCard("member", [["replies", "Replies from the organisers"]], chatRpc), org);
+  cards.push(app, prefsCard(), pushCard("member", [["replies", "Replies from the organisers"]], chatRpc), org);
   body.replaceChildren(...cards);
 }
 let lastFocus = null;
@@ -693,6 +695,29 @@ async function msgPoll() {
 setTimeout(msgPoll, 2500); setInterval(() => { if (document.visibilityState === "visible") msgPoll(); }, 5000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msgPoll(); });
 addEventListener("hashchange", () => setTimeout(msgPoll, 300));
+
+/* ---------- preferences (kept on this phone only) ---------- */
+const PREF_KEY = "mmc.prefs";
+const prefDefaults = { theme: "dark", size: "normal" };
+function getPrefs() { try { return Object.assign({}, prefDefaults, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) { return Object.assign({}, prefDefaults); } }
+function applyPrefs(p) {
+  const light = p.theme === "light" || (p.theme === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  document.documentElement.style.zoom = { large: "1.15", xlarge: "1.3" }[p.size] || "";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? "#f6f3ec" : "#110f21";
+}
+if (window.matchMedia) { try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => applyPrefs(getPrefs())); } catch (e) {} }
+function prefsCard() {
+  const p = getPrefs(), box = h("div");
+  const group = (key, label, opts) => h("div", { class: "fld", role: "group", "aria-label": label }, h("label", { text: label }), h("div", { class: "btns" }, ...opts.map(([v, t]) => {
+    const b = h("button", { class: "btn" + (p[key] === v ? " primary" : ""), type: "button", "aria-pressed": String(p[key] === v), text: t });
+    b.addEventListener("click", () => { p[key] = v; try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(p); draw(); });
+    return b;
+  })));
+  const draw = () => box.replaceChildren(group("theme", "Appearance", [["dark", "Dark"], ["light", "Light"], ["auto", "Match my phone"]]), group("size", "Text size", [["normal", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]]), h("p", { class: "hint", text: "These choices are saved on this phone only." }));
+  draw(); return h("div", { class: "card" }, h("h2", { text: "Preferences" }), box);
+}
+applyPrefs(getPrefs());
 
 /* ---------- push notifications (buzz this phone when the app is closed) ---------- */
 const PUSH_FN = SB_URL + "/functions/v1/push-send";
