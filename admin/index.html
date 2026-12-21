@@ -254,14 +254,16 @@ html[data-theme=dark] .btn.primary{color:#17161c}
 .hero{padding:0.375rem 0.25rem 0.875rem}
 #splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg) url(../img/chalk.jpg) 0 0/1140px auto repeat}
 html[data-theme=light] #splash{background-image:none}
-#splash{animation:spOut .8s 4.2s ease forwards}
+#splash{animation:spOut .8s 5.2s ease forwards}
 #splash .logo{width:min(86vw,32.5rem);animation:none}
 #splash .logo i{opacity:0}
 #splash .logo i.l{animation:spIn 1.4s .3s ease forwards}
-#splash .logo i.b{animation:spIn 1.4s 1.9s ease forwards}
+#splash .logo i.w1{animation:spIn .9s 2s ease forwards}
+#splash .logo i.w2{animation:spIn .9s 2.8s ease forwards}
+#splash .logo i.w3{animation:spIn .9s 3.6s ease forwards}
 @keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#splash .logo i.l{animation:spIn2 .6s ease forwards}#splash .logo i.b{animation:spIn2 .6s .6s ease forwards}@keyframes spIn2{to{opacity:1}}#splash{animation:spOut .4s 2.2s forwards}}
+@media (prefers-reduced-motion:reduce){#splash .logo i.l{animation:spIn2 .6s ease forwards}#splash .logo i.w1{animation:spIn2 .5s .6s ease forwards}#splash .logo i.w2{animation:spIn2 .5s 1s ease forwards}#splash .logo i.w3{animation:spIn2 .5s 1.4s ease forwards}@keyframes spIn2{to{opacity:1}}#splash{animation:spOut .4s 2.6s forwards}}
 #welcome{position:fixed;inset:0;z-index:998;overflow-y:auto;padding:1.375rem 1rem 2.5rem;background:var(--bg) url(../img/chalk.jpg) 0 0/71.25rem auto repeat;animation:wIn .9s ease both}
 #welcome.out{animation:wOut .6s ease forwards;pointer-events:none}
 @keyframes wOut{to{opacity:0}}
@@ -279,7 +281,7 @@ html{background:var(--bg)}
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "2.4.0";
+<script>const APP_VERSION = "2.4.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -1096,8 +1098,9 @@ function logoEl(cls) { const d = document.createElement("div"); d.className = "l
   if (seen) { welcome(); return; }
   try { sessionStorage.setItem("mmc.admin.splash", "1"); } catch (e) {}
   const sp = document.createElement("div"); sp.id = "splash"; sp.setAttribute("aria-hidden", "true"); sp.append(logoEl());
+  { const b = sp.querySelector("i.b"); if (b) { [["w1", "inset(0 55.5% 0 0)"], ["w2", "inset(0 41.9% 0 44.5%)"], ["w3", "inset(0 0 0 58.1%)"]].forEach(([c, clip]) => { const e = b.cloneNode(); e.className = "b " + c; e.style.clipPath = clip; e.style.webkitClipPath = clip; b.before(e); }); b.remove(); } }
   const done = () => { if (sp.isConnected) { sp.remove(); welcome(); } };
-  sp.addEventListener("click", done); sp.addEventListener("animationend", e => { if (e.animationName === "spOut") done(); });
+  sp.addEventListener("click", () => { if (welcomed) done(); }); sp.addEventListener("animationend", e => { if (e.animationName === "spOut") done(); });
   document.body.append(sp);
 })();
 </script>
