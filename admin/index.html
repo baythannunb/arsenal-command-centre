@@ -432,7 +432,7 @@ a.back .ci{width:2rem;height:2rem;margin:0;color:var(--chalk)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.8"/></filter></svg>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.8.1";
+<script>const APP_VERSION = "3.8.2";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -1118,6 +1118,21 @@ function viewPost() {
         out.textContent = head + (r === "text" ? "Only the text could be sent from here. Add the picture in WhatsApp." : "Sent to the share screen. Your text is also copied, so paste it if it didn't come through.");
       }, "primary");
       actions.append(send);
+    }
+    if (scheduled && post.to_wa) {
+      out.textContent = "Scheduled for " + fmtDate(post.publish_at) + ". " + (post.to_app ? "It will appear in the app then. " : "") + (post.to_fb || post.to_ig ? "It will go to Facebook and Instagram then." : "");
+      const q = h("p", { class: "lede", role: "status", text: "Do you want to send this to WhatsApp as well? It goes now, not at the scheduled time." });
+      const another = () => { kind = null; file = null; busy = false; draw(); };
+      const yes = btn("Yes, send it", async () => {
+        const r = await shareWhatsApp(post, shareFile);
+        if (r === "cancelled") return;
+        await markSent(post.id);
+        q.textContent = r === "text" ? "Only the text could be sent from here. Add the picture in WhatsApp." : "Sent to the share screen. Your text is also copied, so paste it if it didn't come through.";
+        actions.replaceChildren(h("a", { class: "btn", href: "#home", text: "Done" }), btn("Another post", another));
+      }, "primary");
+      actions.append(yes, h("a", { class: "btn", href: "#home", text: "No" }), btn("Another post", another));
+      card.insertBefore(q, actions);
+      return;
     }
     { const s = await soc; if (s) out.textContent = post.kind === "general" ? s : (out.textContent + " " + s).trim(); else if (post.kind === "general" && !scheduled) out.textContent = "Saved."; }
     actions.append(h("a", { class: "btn", href: "#home", text: "Done" }), btn("Another post", () => { kind = null; file = null; busy = false; draw(); }));
