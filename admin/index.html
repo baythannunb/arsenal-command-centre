@@ -319,12 +319,15 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .compact .ihd .btn{padding:0 0.5rem;font-size:0.75rem;min-height:2rem}
 .compact .chatbox{flex-direction:column}.compact .chatbox .btn{min-height:2.25rem;border-radius:0.875rem;width:100%}
 .compact .ipane .chatlist{height:min(46vh,24rem)}.compact .bub{max-width:92%}
+.chatbox{align-items:flex-end}
+.sendbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;min-height:2rem;height:2rem;padding:0 1rem;border-radius:62rem;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;line-height:1}
+.compact .chatbox .sendbtn{width:100%;min-height:2rem;border-radius:62rem}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.1.0";
+<script>const APP_VERSION = "3.1.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -814,7 +817,8 @@ function viewChat(id, mount) {
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
   const del = btn("Delete chat", async () => { if (!armed) { armed = true; del.textContent = "Tap again to delete for good"; setTimeout(() => { armed = false; del.textContent = "Delete chat"; }, 4000); return; } try { await rpc("club_chat_delete", { p_chat: id }); location.hash = "#inbox"; } catch (e) { note.textContent = e.message; note.className = "msg bad"; } }, "danger");
   draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 4000);
-  const guideLink = h("p", { class: "hint" }, h("a", { href: "#guide/start", text: "Worried about this person? Open the support guide" })), box = h("div", { class: "chatbox" }, ta, btn("Send reply", go, "primary"));
+  const guideLink = h("p", { class: "hint" }, h("a", { href: "#guide/start", text: "Worried about this person? Open the support guide" })), sendB = h("button", { class: "btn primary sendbtn", type: "button", "aria-label": "Send reply" }), box = h("div", { class: "chatbox" }, ta, sendB);
+  sendB.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2c-.9.4-.8 1.7.1 2l6.6 2.1 2.1 6.6c.3.9 1.6 1 2 .1L21.5 2.5z"/></svg><span>SEND</span>'; sendB.addEventListener("click", go);
   if (mount) { mount.replaceChildren(h("div", { class: "ihd" }, h("h2", { text: title }), del), flag, list, guideLink, box, note); return; }
   show(h("p", { class: "hint" }, h("a", { href: "#inbox", text: "\u2039 All messages" })), h("h1", { text: title }), flag, list, guideLink, box, note, h("div", { class: "btns" }, del));
 }
