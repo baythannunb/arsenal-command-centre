@@ -311,7 +311,7 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .msgbub{position:relative;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;min-height:0;cursor:pointer}
 .msgbub[hidden]{display:none}.msgbub b{position:absolute;top:-0.25rem;right:-0.25rem;min-width:1.125rem;height:1.125rem;padding:0 0.25rem;border-radius:62rem;background:#c0392b;color:#fff;font-size:0.6875rem;line-height:1.125rem;text-align:center;font-weight:700}.msgbub b[hidden]{display:none}
 .ihd .btn{white-space:nowrap}
-.isplit.compact{grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:0.5rem}
+.isplit.compact{grid-template-columns:minmax(0,38%) minmax(0,62%);gap:0}.compact .ipane{padding-left:0.375rem}
 .compact .irow{padding:0.5rem 0.5rem;gap:0.25rem}.compact .irow .star,.compact .irow .new,.compact .irow .il em{display:none}
 .compact .irow .il b{font-size:0.8125rem}.compact .irow .ib>span{font-size:0.75rem}
 .compact .ilist{max-height:none}
@@ -322,12 +322,16 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .chatbox{align-items:flex-end}
 .sendbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;min-height:2rem;height:2rem;padding:0 1rem;border-radius:62rem;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;line-height:1}
 .compact .chatbox .sendbtn{width:100%;min-height:2rem;border-radius:62rem}
+.view.tight{padding-left:0.375rem;padding-right:0.375rem}
+.ipane .bub{font-size:0.8125rem;padding:0.3125rem 0.5625rem;border-radius:0.875rem;line-height:1.35}
+.ipane .bub .bn,.ipane .bub .bt{font-size:0.625rem}
+.compact .bub{max-width:90%}.compact .ipane .chatlist{height:min(60vh,34rem);padding:0.375rem;gap:0.3125rem}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.1.1";
+<script>const APP_VERSION = "3.1.2";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -548,7 +552,7 @@ const SCREENS = [
 /* ---------- views ---------- */
 const app = () => $("#app");
 const WIDE = () => matchMedia("(min-width:40rem)").matches;
-const show = (...n) => { app().replaceChildren(...n.flat().filter(Boolean)); const hs = location.hash.slice(1); app().classList.toggle("wide", WIDE() && (hs === "inbox" || hs.startsWith("chat/"))); if (ME && (hs === "" || hs === "home") && typeof logoEl === "function") { const hd = document.createElement("div"); hd.className = "hero"; hd.append(logoEl(), h("span", { class: "atag", text: "Admin" })); app().prepend(hd); } };
+const show = (...n) => { app().replaceChildren(...n.flat().filter(Boolean)); const hs = location.hash.slice(1); app().classList.toggle("wide", WIDE() && (hs === "inbox" || hs.startsWith("chat/"))); app().classList.toggle("tight", !WIDE() && hs.startsWith("chat/")); if (ME && (hs === "" || hs === "home") && typeof logoEl === "function") { const hd = document.createElement("div"); hd.className = "hero"; hd.append(logoEl(), h("span", { class: "atag", text: "Admin" })); app().prepend(hd); } };
 const stateEl = () => $("#state");
 function fmtDate(s) { try { return new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
 const unpubKeys = () => Object.keys(DRAFT).filter(k => stable(DRAFT[k]) !== stable(PUB[k]));
