@@ -234,6 +234,25 @@ h1{font-size:2.5rem!important}.card h2{font-size:2.125rem!important}.card h3,.se
 .sendbtn,.sendbtn span{color:var(--chalk)!important}
 .sendbtn span{font-family:var(--head)!important;font-size:1.5rem!important;letter-spacing:0.06em!important;text-transform:none!important;font-weight:400!important;-webkit-text-stroke:0.045em currentColor;paint-order:stroke fill}
 .sendbtn.btn{color:var(--chalk)!important;background:transparent!important}
+
+/* ===== everything Chalkduster ===== */
+html,body,body *,button,input,select,textarea,.btn,.tag,.chips li,.irow *,.bub,.sendbtn span{font-family:Chalkduster,"Gloria Hallelujah","Comic Sans MS",cursive!important}
+body{letter-spacing:0.01em}
+.ci{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.2em;margin-right:0.4rem;flex:none}
+.ci svg{width:100%;height:100%;display:block;filter:url(#chalkf)}
+.tile .ci,.card h2 .ci{width:1.2em;height:1.2em}
+.irow .il b,.irow .ib>span,.irow .il{font-family:Chalkduster,"Gloria Hallelujah","Comic Sans MS",cursive!important}
+a.back{display:inline-flex;align-items:center;text-decoration:none!important;min-height:2.75rem;min-width:2.75rem}
+a.back .ci{width:2rem;height:2rem;margin:0;color:var(--chalk)}
+
+.nav a{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--chalk)!important;position:relative}
+.nav a::after{content:"";position:absolute;inset:0;border:0.125rem solid var(--chalk);border-radius:1rem 1.2rem 0.9rem 1.1rem/1.1rem 0.9rem 1.2rem 1rem;filter:url(#chalkf);pointer-events:none}
+.nav a svg{color:var(--chalk)!important;filter:url(#chalkf)}
+.nav a svg *{fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round;stroke-linejoin:round}
+.nav a[aria-current="page"]{background:transparent!important}
+.nav a[aria-current="page"]::after{border-color:var(--yel,#d8c468);border-width:0.1875rem}
+.nav a[aria-current="page"],.nav a[aria-current="page"] svg{color:var(--yel,#d8c468)!important}
+:root{--yel:#d8c468}html[data-theme=light]{--yel:#a8862a}
 </style>
 </head>
 <body>
@@ -263,7 +282,7 @@ h1{font-size:2.5rem!important}.card h2{font-size:2.125rem!important}.card h3,.se
 
 <script>
 
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.6.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -947,6 +966,34 @@ function logoEl(cls) { const d = document.createElement("div"); d.className = "l
   document.body.append(sp);
 })();
 setTimeout(acctOnce, 1500); setInterval(acctOnce, 5000);
+</script>
+
+<script>
+(function(){
+var P={back:'M20 12H5M11 6l-6 6 6 6',pencil:'M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3',bubble:'M4 5h16v11H9l-5 4V5z',life:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2',people:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 10a2.5 2.5 0 1 0 0-5M17 14c2.5.3 4 2.4 4 5',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',house:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',phone:'M6 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z',pin:'M12 21s-6-6-6-11a6 6 0 1 1 12 0c0 5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',book:'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1V5zM12 6v14',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z',heart:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',bell:'M6 17V11a6 6 0 1 1 12 0v6l2 2H4l2-2zM10 21h4'};
+function pick(t){t=(t||'').toLowerCase();
+ if(/post|update|news|edit|write/.test(t))return'pencil';
+ if(/message|chat|contact us|organiser|talk/.test(t))return'bubble';
+ if(/guide|support|help|worr|crisis|urgent|999|samaritan/.test(t))return'life';
+ if(/member|team|people|group|who|about us|buddy|peer/.test(t))return'people';
+ if(/histor|version|restore|past|earlier/.test(t))return'clock';
+ if(/session|event|when|calendar|next|date|meet|tuesday/.test(t))return'cal';
+ if(/call|phone|ring/.test(t))return'phone';
+ if(/where|find|map|locat|venue|address|direction/.test(t))return'pin';
+ if(/read|resource|link|article|book|story|stories/.test(t))return'book';
+ if(/home|welcome|start|intro|club/.test(t))return'house';
+ if(/setting|prefer|account|profile|sign|log/.test(t))return'gear';
+ if(/notif|alert|remind/.test(t))return'bell';
+ if(/mood|feel|wellbeing|checkin|check-in|self|care/.test(t))return'heart';
+ return'star';}
+function svg(n){return'<span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+P[n]+'"/></svg></span>';}
+function run(){
+ document.querySelectorAll('a:not([data-ci]),button:not([data-ci])').forEach(function(a){var t=a.textContent.trim();if(/^(\u2039|<)?\s*Back$/.test(t)){a.setAttribute('data-ci','1');a.setAttribute('aria-label','Back');a.classList.add('back');a.innerHTML=svg('back');}});
+ document.querySelectorAll('.tile b:not([data-ci]),.card>h2:not([data-ci])').forEach(function(b){b.setAttribute('data-ci','1');var t=b.textContent;b.insertAdjacentHTML('afterbegin',svg(pick(t)));});
+}
+var q=false;function sch(){if(q)return;q=true;requestAnimationFrame(function(){q=false;try{run()}catch(e){}});}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch();
+})();
 </script>
 </body>
 </html>
