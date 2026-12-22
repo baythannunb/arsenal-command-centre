@@ -282,7 +282,7 @@ a.back .ci{width:2rem;height:2rem;margin:0;color:var(--chalk)}
 
 <script>
 
-const APP_VERSION = "2.7.3";
+const APP_VERSION = "2.7.4";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -831,7 +831,7 @@ function prefsCard() {
     b.addEventListener("click", () => { Object.assign(p, getPrefs()); p[key] = v; try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(p); acctPatch({ theme: p.theme, size: p.size }); draw(); });
     return b;
   })));
-  const draw = () => box.replaceChildren(group("theme", "Appearance", [["dark", "Dark"], ["light", "Light"], ["auto", "Match my phone"]]), group("size", "Text size", [["normal", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]]), h("p", { class: "hint", text: "These choices are saved on this phone only." }));
+  const draw = () => box.replaceChildren(group("theme", "Appearance", [["dark", "Dark"], ["light", "Light"], ["auto", "Match my phone"]]), group("size", "Text size", [["normal", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]]), h("p", { class: "hint", text: "These choices are saved on this phone, and follow you if you sign in." }));
   draw(); return h("div", { class: "card" }, h("h2", { text: "Preferences" }), box);
 }
 applyPrefs(getPrefs());
