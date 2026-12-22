@@ -354,13 +354,61 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .cwin .chatlist{flex:1 1 auto;margin:0;border:0;border-radius:1rem;height:auto!important;min-height:0;padding:0.75rem 0.625rem}
 .lwin .ilist{height:100%;border:0;border-radius:1rem;box-shadow:none}
 .ipane .chatlist{margin:0}
+
+/* ===== DRAFT: chalk everything ===== */
+:root{--yel:#d8c468;--yelbg:rgba(216,196,104,.16);--yelbg2:rgba(216,196,104,.30)}
+html[data-theme=light]{--yel:#a8862a;--yelbg:rgba(168,134,42,.14);--yelbg2:rgba(168,134,42,.28)}
+.card,.tile,.btn,.chips li,textarea,.fld input,.fld select,input[type=text],input[type=password],input[type=email],input[type=search],select,.seg,.tag,details.step,details.li,.help,.softnote,.draft{position:relative;border:0!important;box-shadow:none!important;background-image:none}
+.card::after,.tile::after,.btn::after,.chips li::after,textarea::after,.seg::after,.tag::after,details.step::after,details.li::after,.help::after,.softnote::after,.draft::after{content:"";position:absolute;inset:0;border:0.125rem solid var(--chalk);border-radius:1rem 1.3rem 0.9rem 1.2rem/1.2rem 0.9rem 1.3rem 1rem;filter:url(#chalkf);pointer-events:none}
+.tile:nth-child(2n)::after,.card:nth-of-type(2n)::after{border-radius:1.2rem 0.9rem 1.3rem 1rem/0.9rem 1.3rem 1rem 1.2rem}
+.btn{border-radius:1rem}.btn::after{border-radius:62rem;border-radius:1.4rem 1.1rem 1.5rem 1.2rem/1.2rem 1.5rem 1.1rem 1.4rem}
+.btn.primary{background:transparent!important;color:var(--accent)!important}.btn.primary::after{border-color:var(--accent)}
+.btn.danger::after{border-color:var(--alert)}
+.sendbtn{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--accent)!important}
+.sendbtn::after{content:"";position:absolute;inset:0;border:0.125rem solid var(--accent);border-radius:62rem;filter:url(#chalkf);pointer-events:none}
+.fld input,.fld select,textarea,input[type=text],input[type=password],input[type=email],input[type=search]{border-bottom:0.125rem dashed var(--chalk)!important;border-radius:0.5rem!important;background:color-mix(in srgb,var(--chalk) 6%,transparent)!important}
+/* inbox: separate chalk boxes, muted yellow highlight */
+.lwin::after{display:none}
+.lwin{height:var(--H)}
+.lwin .ilist{background:transparent;padding:0.25rem 0.1875rem;border:0;overflow-y:auto}
+.ilist .irow{position:relative;height:calc(var(--rh) - 0.4375rem);margin:0 0 0.4375rem;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:1rem;padding-left:0.75rem}
+.ilist .irow::after{content:"";position:absolute;inset:0;border:0.125rem solid var(--chalk);border-radius:0.9rem 1.2rem 0.8rem 1.1rem/1.1rem 0.8rem 1.2rem 0.9rem;filter:url(#chalkf);pointer-events:none}
+.ilist .irow:nth-child(2n)::after{border-radius:1.2rem 0.8rem 1.1rem 0.9rem/0.8rem 1.1rem 0.9rem 1.2rem}
+.ilist .irow.unread{background:var(--yelbg)!important}.ilist .irow.unread::after{border-color:var(--yel)}
+.ilist .irow.unread .il b{color:var(--text)}
+.ilist .irow.sel{background:var(--yelbg2)!important;box-shadow:none!important}.ilist .irow.sel::after{border-color:var(--yel);border-width:0.1875rem}
+.irow .new{background:var(--yel)!important;color:#1d1b16!important}
+.cwin::after{border-color:var(--chalk)}
+.top{border-bottom:0.125rem dashed color-mix(in srgb,var(--chalk) 55%,transparent)}
+
+/* DRAFT 2: flat background, brighter text, outline-only highlight */
+:root{--bg:#131315;--text:#cdc9bf;--mute:#aaa79f;--card:#131315;--card2:#1b1b1e}
+html[data-theme=light]{--bg:#fbfbf8;--card:#fbfbf8;--card2:#f0f0ec}
+body,html[data-theme=light] body{background:var(--bg)!important;background-image:none!important}
+.cwin .chatlist,.lwin .ilist{background:transparent!important}
+.ilist .irow,.ilist .irow.unread{background:transparent!important}
+.ilist .irow.unread::after{border-color:var(--chalk)}
+.ilist .irow.sel,.ilist .irow.sel.unread{background:transparent!important}
+.ilist .irow.sel::after,.ilist .irow.sel.unread::after{border-color:var(--yel);border-width:0.1875rem}
+.irow .new{background:var(--accent)!important;color:var(--accent-ink)!important}
+
+/* DRAFT 3: one body font (Inter) everywhere; chunkier, taller chalk headings */
+html,body,button,input,select,textarea,.btn,.sendbtn,.irow,.irow *,.bub,.chatbox,.tag,.chips li{font-family:var(--ui,"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+h1,h2,h3,.sec,.tile b,.ihd h2,.top h1,.top .t,.brand b{font-family:var(--head)!important;font-weight:400!important;-webkit-text-stroke:0.04em currentColor;paint-order:stroke fill;letter-spacing:0.02em;line-height:1.1}
+h1{font-size:2.5rem!important}
+.card h2,.ihd h2{font-size:2.125rem!important}
+.card h3,.sec{font-size:1.75rem!important}
+.tile b{font-size:1.625rem!important}
+.irow .il b{font-family:var(--ui,"Inter",system-ui,sans-serif)!important;-webkit-text-stroke:0}
+.brand b{font-size:1.75rem!important}
+.card h2,.card h3,.ihd h2,h1{line-height:1.2!important;margin-bottom:0.75rem!important}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.8"/></filter></svg>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.3.1";
+<script>const APP_VERSION = "3.4.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
