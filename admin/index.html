@@ -338,17 +338,29 @@ body{padding-top:var(--barh,0px)}.top{top:var(--barh,0px)}
 .ipane .bub:nth-child(3n){border-radius:1.2rem 0.9rem 0.8rem 1.1rem/0.8rem 1.1rem 1.2rem 0.9rem}
 .ipane .bub.me{border-color:var(--accent)}
 .ipane .bub .bn,.ipane .bub .bt{color:var(--mute);opacity:1}
-.ipane .bub::before,.ipane .bub::after{content:"";position:absolute;width:0;height:0;border-style:solid;border-color:transparent}
-.ipane .bub.them::before{left:0.875rem;bottom:-0.8125rem;border-width:0.8125rem 0.5rem 0 0.5rem;border-top-color:var(--chalk)}
-.ipane .bub.them::after{left:1.0625rem;bottom:-0.5625rem;border-width:0.75rem 0.3125rem 0 0.3125rem;border-top-color:var(--card)}
-.ipane .bub.me::before{right:0.875rem;bottom:-0.8125rem;border-width:0.8125rem 0.5rem 0 0.5rem;border-top-color:var(--accent)}
-.ipane .bub.me::after{right:1.0625rem;bottom:-0.5625rem;border-width:0.75rem 0.3125rem 0 0.3125rem;border-top-color:var(--card)}
+.ipane .bub{border:0!important;border-radius:0!important;padding:0.4375rem 0.6875rem}
+.ipane .bub>*{position:relative}
+.ipane .bub .ch{position:absolute;inset:0;border:0.125rem solid var(--chalk);border-radius:1.1rem 0.8rem 1.2rem 0.9rem/0.9rem 1.2rem 0.8rem 1.1rem;filter:url(#chalkf);pointer-events:none}
+.ipane .bub:nth-child(3n+2) .ch{border-radius:0.8rem 1.2rem 0.9rem 1.1rem/1.2rem 0.8rem 1.1rem 0.9rem}
+.ipane .bub:nth-child(3n) .ch{border-radius:1.2rem 0.9rem 0.8rem 1.1rem/0.8rem 1.1rem 1.2rem 0.9rem}
+.ipane .bub.me .ch{border-color:var(--accent)}
+.ipane .bub .ch::before,.ipane .bub .ch::after{content:"";position:absolute;width:0;height:0;border-style:solid;border-color:transparent}
+.ipane .bub.them .ch::before{left:0.875rem;bottom:-0.8125rem;border-width:0.8125rem 0.5rem 0 0.5rem;border-top-color:var(--chalk)}
+.ipane .bub.them .ch::after{left:1.0625rem;bottom:-0.5625rem;border-width:0.75rem 0.3125rem 0 0.3125rem;border-top-color:var(--card)}
+.ipane .bub.me .ch::before{right:0.875rem;bottom:-0.8125rem;border-width:0.8125rem 0.5rem 0 0.5rem;border-top-color:var(--accent)}
+.ipane .bub.me .ch::after{right:1.0625rem;bottom:-0.5625rem;border-width:0.75rem 0.3125rem 0 0.3125rem;border-top-color:var(--card)}
+.cwin,.lwin{position:relative;min-height:0}.cwin{flex:1 1 auto;margin:0.5rem 0;display:flex;flex-direction:column}.lwin{height:var(--H)}
+.cwin::after,.lwin::after{content:"";position:absolute;inset:0;border:0.125rem solid var(--chalk);border-radius:1rem 1.3rem 0.9rem 1.2rem/1.2rem 0.9rem 1.3rem 1rem;filter:url(#chalkf);pointer-events:none}
+.cwin .chatlist{flex:1 1 auto;margin:0;border:0;border-radius:1rem;height:auto!important;min-height:0;padding:0.75rem 0.625rem}
+.lwin .ilist{height:100%;border:0;border-radius:1rem;box-shadow:none}
+.ipane .chatlist{margin:0}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.8"/></filter></svg>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.2.0";
+<script>const APP_VERSION = "3.3.1";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -817,7 +829,7 @@ function viewInbox(selId) {
   const tool = h("div", { class: "itool" }, srch, h("div", { class: "seg" }, ...tabs));
   const pane = h("div", { class: "ipane" });
   if (sel) { (CHATROWS.length ? Promise.resolve() : draw()).then(() => { if (location.hash.slice(1) === "chat/" + sel) { viewChat(sel, pane); setTimeout(draw, 1500); } }); } else pane.append(h("p", { class: "lede", text: "Pick a conversation on the left." }));
-  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), wide ? h("h1", { text: "Messages" }) : null, wide ? intro : null, tool, h("div", { class: "isplit" + (wide ? "" : " compact") }, list, pane));
+  show(h("p", { class: "hint" }, h("a", { href: "#home", text: "\u2039 Back" })), wide ? h("h1", { text: "Messages" }) : null, wide ? intro : null, tool, h("div", { class: "isplit" + (wide ? "" : " compact") }, h("div", { class: "lwin" }, list), pane));
 }
 function viewChat(id, mount) {
   const info = CHATROWS.find(r => r.id === id), title = info ? (info.who || "Guest") + (info.guest && info.who ? " (guest)" : "") : "Conversation";
@@ -829,7 +841,7 @@ function viewChat(id, mount) {
     const ms = j.messages || [], lid = ms.length ? ms[ms.length - 1].id : 0; if (!force && lid === last) return;
     flag.style.display = ms.some(m => m.sender !== "admin" && worried(m.body)) ? "" : "none";
     const near = list.scrollHeight - list.scrollTop - list.clientHeight < 80 || last === -1; last = lid;
-    list.replaceChildren(...(ms.length ? ms.map(m => h("div", { class: "bub " + (m.sender === "admin" ? "me" : "them") }, m.sender === "admin" ? h("span", { class: "bn", text: m.admin_name || "admin" }) : null, h("p", { text: m.body }), h("span", { class: "bt", text: fmtT(m.at) }))) : [h("p", { class: "lede", text: "Nothing here." })]));
+    list.replaceChildren(...(ms.length ? ms.map(m => h("div", { class: "bub " + (m.sender === "admin" ? "me" : "them") }, h("i", { class: "ch" }), m.sender === "admin" ? h("span", { class: "bn", text: m.admin_name || "admin" }) : null, h("p", { text: m.body }), h("span", { class: "bt", text: fmtT(m.at) }))) : [h("p", { class: "lede", text: "Nothing here." })]));
     if (near) list.scrollTop = list.scrollHeight;
   };
   const ta = h("textarea", { rows: "2", maxlength: "2000", placeholder: "Write a reply", "aria-label": "Reply" });
@@ -839,7 +851,7 @@ function viewChat(id, mount) {
   draw(true); clearInterval(chatTimer); chatTimer = setInterval(() => { if (document.visibilityState === "visible") draw(); }, 4000);
   const guideLink = h("p", { class: "hint" }, h("a", { href: "#guide/start", text: "Worried about this person? Open the support guide" })), sendB = h("button", { class: "btn primary sendbtn", type: "button", "aria-label": "Send reply" }), box = h("div", { class: "chatbox" }, ta, sendB);
   sendB.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2c-.9.4-.8 1.7.1 2l6.6 2.1 2.1 6.6c.3.9 1.6 1 2 .1L21.5 2.5z"/></svg><span>SEND</span>'; sendB.addEventListener("click", go);
-  if (mount) { mount.replaceChildren(h("div", { class: "ihd" }, h("h2", { text: title }), del), flag, list, guideLink, box, note); return; }
+  if (mount) { mount.replaceChildren(h("div", { class: "ihd" }, h("h2", { text: title }), del), flag, h("div", { class: "cwin" }, list), guideLink, box, note); return; }
   show(h("p", { class: "hint" }, h("a", { href: "#inbox", text: "\u2039 All messages" })), h("h1", { text: title }), flag, list, guideLink, box, note, h("div", { class: "btns" }, del));
 }
 
