@@ -208,10 +208,37 @@ html[data-theme=light] #welcome{background-image:none}
 .tile{min-width:0;overflow-wrap:anywhere}
 #welcome > .btns{position:sticky;bottom:0;margin:0.5rem -1rem 0;padding:0.75rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);background:var(--bg);border-top:1px solid var(--line)}
 #welcome{padding-bottom:0}
+
+/* ===== chalk style: flat background, outlines, brighter text, chunky headings ===== */
+:root{--chalk:#e9e6dc;--bg:#131315;--text:#cdc9bf;--mute:#aaa79f;--card:#131315;--card2:#1b1b1e}
+html[data-theme=light]{--chalk:#3a3647;--bg:#fbfbf8;--card:#fbfbf8;--card2:#f0f0ec}
+body,html[data-theme=light] body,#splash,#welcome,html[data-theme=light] #splash,html[data-theme=light] #welcome{background:var(--bg)!important;background-image:none!important}
+#welcome>.btns{border-top:0.125rem dashed color-mix(in srgb,var(--chalk) 55%,transparent)}
+.card,.tile,.btn,.chips li,textarea,.fld input,.fld select,input[type=text],input[type=password],input[type=email],input[type=search],select,.seg,.tag,details.step,details.li,.help,.softnote,.draft,.next,.privacy,.sos,.mood,.gear{position:relative;border:0!important;box-shadow:none!important;background-image:none}
+.card::after,.tile::after,.btn::after,.chips li::after,.seg::after,.tag::after,details.step::after,details.li::after,.help::after,.softnote::after,.draft::after,.next::after,.privacy::after,.sos::after,.mood::after{content:"";position:absolute;inset:0;border:0.125rem solid var(--chalk);border-radius:1rem 1.3rem 0.9rem 1.2rem/1.2rem 0.9rem 1.3rem 1rem;filter:url(#chalkf);pointer-events:none}
+.tile:nth-child(2n)::after,.card:nth-of-type(2n)::after{border-radius:1.2rem 0.9rem 1.3rem 1rem/0.9rem 1.3rem 1rem 1.2rem}
+.btn{border-radius:1rem}.btn::after{border-radius:1.4rem 1.1rem 1.5rem 1.2rem/1.2rem 1.5rem 1.1rem 1.4rem}
+.btn.primary{background:transparent!important;color:var(--accent)!important}.btn.primary::after{border-color:var(--accent)}
+.btn.danger::after{border-color:var(--alert)}
+.fld input,.fld select,textarea,input[type=text],input[type=password],input[type=email],input[type=search]{border-bottom:0.125rem dashed var(--chalk)!important;border-radius:0.5rem!important;background:color-mix(in srgb,var(--chalk) 6%,transparent)!important}
+.top{border-bottom:0.125rem dashed color-mix(in srgb,var(--chalk) 55%,transparent)}
+html,body,button,input,select,textarea,.btn,.tag,.chips li{font-family:var(--ui,"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+h1,h2,h3,.sec,.tile b,.brand b{font-family:var(--head)!important;font-weight:400!important;-webkit-text-stroke:0.04em currentColor;paint-order:stroke fill;letter-spacing:0.02em;line-height:1.2}
+h1{font-size:2.5rem!important}.card h2{font-size:2.125rem!important}.card h3,.sec{font-size:1.75rem!important}.tile b{font-size:1.625rem!important}.brand b{font-size:1.75rem!important}
+.card h2,.card h3,h1{margin-bottom:0.75rem!important}
+
+/* chalk SEND button: rough rectangle, heavy chalk lettering */
+.sendbtn,.btn.primary.sendlike{border-radius:0.375rem!important;height:auto!important;min-height:2.75rem!important;color:var(--chalk)!important}
+.sendbtn::after{border-color:var(--chalk)!important;border-width:0.1875rem!important;border-radius:0.3rem 0.45rem 0.3rem 0.4rem/0.4rem 0.3rem 0.45rem 0.3rem!important}
+.sendbtn svg{display:none}
+.sendbtn,.sendbtn span{color:var(--chalk)!important}
+.sendbtn span{font-family:var(--head)!important;font-size:1.5rem!important;letter-spacing:0.06em!important;text-transform:none!important;font-weight:400!important;-webkit-text-stroke:0.045em currentColor;paint-order:stroke fill}
+.sendbtn.btn{color:var(--chalk)!important;background:transparent!important}
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.8"/></filter></svg>
 <header class="top">
   <div class="top-in">
     <button class="gear" id="gear" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
@@ -236,7 +263,7 @@ html[data-theme=light] #welcome{background-image:none}
 
 <script>
 
-const APP_VERSION = "2.4.1";
+const APP_VERSION = "2.5.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -729,7 +756,7 @@ function buildChat() {
   nm.hidden = !!sess;
   const ta = h("textarea", { id: "chat-in", rows: "2", maxlength: "2000", placeholder: "Write a message", "aria-label": "Message", style: "flex:1;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:2px;padding:10px;font:inherit;resize:none" });
   const out = h("p", { class: "msg", role: "status", id: "chat-msg" });
-  const send = h("button", { class: "btn primary", type: "button", text: "Send", style: "align-self:stretch" });
+  const send = h("button", { class: "btn primary sendbtn", type: "button", style: "align-self:stretch" }, h("span", { text: "SEND" }));
   const go = async () => {
     const t = ta.value.trim(); if (!t || chatSending) return;
     if (PREVIEW) { out.textContent = "Sending is switched off in preview."; out.className = "msg bad"; return; }
