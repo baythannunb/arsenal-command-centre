@@ -423,13 +423,16 @@ body{letter-spacing:0.01em}
 .irow .il b,.irow .ib>span,.irow .il{font-family:Chalkduster,"Gloria Hallelujah","Comic Sans MS",cursive!important}
 a.back{display:inline-flex;align-items:center;text-decoration:none!important;min-height:2.75rem;min-width:2.75rem}
 a.back .ci{width:2rem;height:2rem;margin:0;color:var(--chalk)}
+.apv{display:flex;gap:2.5rem;justify-content:center;margin:1rem 0}.apv>div{display:flex;flex-direction:column;align-items:center;gap:0.375rem}
+.apv .btn{width:4.75rem;height:4.75rem;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+.apv-yes{color:#8fcf8a!important}.apv-no{color:#e07a6e!important}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkf" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0.8"/></filter></svg>
 <header class="top"><div class="top-in"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="2" fill="var(--card2)" stroke="var(--amber)" stroke-width="1.5"/><path d="M11 25c0-6 4-11 9-11s9 5 9 11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="26" r="2.6" fill="var(--amber)"/></svg><div><b>Club admin</b><span>Mentality Men's Club</span></div></div><button type="button" id="msgbub" class="msgbub" aria-label="Messages" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg><b id="msgcnt" hidden>0</b></button><span class="tag" id="who">Admin</span></div></header>
 <main class="view" id="app"></main>
-<script>const APP_VERSION = "3.7.0";
+<script>const APP_VERSION = "3.8.0";
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
 const APP_URL = location.origin + location.pathname;
@@ -686,7 +689,13 @@ function viewSignIn() {
     h("div", { class: "btns" }, si), h("div", { class: "btns" }, fp, ca), h("div", { class: "btns" }, btn("I have an invite code", () => viewClaim())), msg));
 }
 function viewNotOrganiser() {
-  show(h("div", { class: "card" }, h("h2", { text: "Not an organiser yet" }), h("p", { class: "lede", text: "You're signed in as " + sess.email + ", but this account hasn't been given organiser access. Ask the master organiser to add it, then reopen this app." }), h("div", { class: "btns" }, btn("Sign out", signOut), btn("Check again", () => boot()))));
+  const nm = h("input", { id: "rn", type: "text", autocomplete: "name", placeholder: "Your first name", maxlength: "60" }), msg = h("p", { class: "msg", role: "status" });
+  const box = h("div", {});
+  const sent = (st) => { box.replaceChildren(h("p", { class: "msg ok", text: st === "declined" ? "Your last request was declined. You can ask again below." : "Request sent. You'll be able to get in once the main organiser approves you. Reopen this app after that." }), ...(st === "pending" ? [] : [h("div", { class: "fld" }, h("label", { for: "rn", text: "Your name" }), nm), h("div", { class: "btns" }, btn("Request access", ask, "primary"))])); };
+  async function ask() { try { await rpc("club_request_access", { p_name: nm.value }); sent("pending"); } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } }
+  box.append(h("div", { class: "fld" }, h("label", { for: "rn", text: "Your name" }), nm), h("div", { class: "btns" }, btn("Request access", ask, "primary")));
+  rpc("club_my_access").then(st => { if (st === "pending" || st === "declined") sent(st); }).catch(() => {});
+  show(h("div", { class: "card" }, h("h2", { text: "Ask for organiser access" }), h("p", { class: "lede", text: "You're signed in as " + sess.email + ", but this account hasn't been given organiser access yet. Send a request and the main organiser gets a notification to approve you." }), box, msg, h("div", { class: "btns" }, btn("Sign out", signOut), btn("Check again", () => boot()))));
 }
 async function signOut() { try { await authFetch("/logout", null, sess.access_token); } catch (e) {} dropSess(); ME = null; location.hash = "#home"; boot(); }
 
@@ -731,7 +740,8 @@ function viewHome() {
   // what to edit
   nodes.push(h("h2", { class: "sec", text: "What do you want to change?" }), h("p", { class: "hint", text: "An amber square on a tile means saved but not published yet." }));
   nodes.push(h("div", { class: "tiles" }, visible().map(s => h("a", { class: "tile", href: "#s/" + s.id }, h("b", { text: s.title }), h("span", { text: s.desc }), screenChanged(s) ? h("i", { class: "chg", title: "Saved, not published yet", "aria-label": "Saved, not published yet" }) : null))));
-  if (ME.role === "master") nodes.push(h("div", { class: "tiles" }, h("a", { class: "tile", href: "#team" }, h("b", { text: "Team" }), h("span", { text: "Who can edit, and what they can do" })), h("a", { class: "tile", href: "#history" }, h("b", { text: "Version history" }), h("span", { text: "Look back and restore an earlier version" }))));
+  if (ME.role === "master") setTimeout(() => rpc("club_access_count").then(n => { const e = document.getElementById("apvcnt"); if (e && n > 0) { e.textContent = n; e.hidden = false; } }).catch(() => {}), 50);
+  if (ME.role === "master") nodes.push(h("div", { class: "tiles" }, h("a", { class: "tile", href: "#approvals" }, h("b", {}, "Approvals ", h("u", { class: "new", id: "apvcnt", hidden: "hidden" })), h("span", { text: "People asking to join the team" })), h("a", { class: "tile", href: "#team" }, h("b", { text: "Team" }), h("span", { text: "Who can edit, and what they can do" })), h("a", { class: "tile", href: "#history" }, h("b", { text: "Version history" }), h("span", { text: "Look back and restore an earlier version" }))));
   nodes.push(h("div", { class: "tiles" }, h("a", { class: "tile", href: "#members" }, h("b", { text: "Members" }), h("span", { text: "Reset a member's password or PIN, or unlock them" }))));
   { const un = h("input", { id: "an", type: "text", autocomplete: "off", autocapitalize: "none", value: ME.username || "", placeholder: "e.g. nathan" }), mm = h("p", { class: "msg", role: "status" });
     nodes.push(h("div", { class: "card" }, h("h2", { text: "Your admin name" }), h("p", { class: "lede", text: "Shown in amber at the top of the app as " + adminLabel() + "." }), h("div", { class: "fld" }, h("label", { for: "an", text: "Name (letters, numbers, _)" }), un),
@@ -805,6 +815,31 @@ function invCard() {
     } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } });
   return h("div", { class: "card" }, h("h2", { text: "Invite without email" }), h("p", { class: "lede", text: "Nothing is emailed. You give them a one-time code yourself, and they choose their own password." }),
     h("div", { class: "fld" }, h("label", { for: "ie", text: "Their email" }), em), h("div", { class: "fld" }, h("label", { for: "ir", text: "Role" }), role), h("div", { class: "btns" }, go), box, msg);
+}
+const SVGI = h => { const t = document.createElement("template"); t.innerHTML = h; return t.content.firstChild; };
+let APV = [];
+async function viewApprovals(selId) {
+  const short = d => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  show(h("a", { class: "back", href: "#home", text: "\u2039 Back" }), h("h1", { text: "Approvals" }), h("p", { class: "lede", text: "Loading\u2026" }));
+  let rows; try { rows = await rpc("club_access_list"); } catch (x) { app().append(h("p", { class: "msg bad", text: x.message })); return; }
+  APV = rows;
+  const nm = r => (r.name && r.name.trim()) || r.email.split("@")[0];
+  if (selId) {
+    const r = rows.find(x => x.user_id === selId);
+    if (!r) { location.replace("#approvals"); return; }
+    const role = h("select", { id: "apr" }, h("option", { value: "editor", text: "Editor" }), h("option", { value: "helper", text: "Helper (post and reply only)" })), msg = h("p", { class: "msg", role: "status" });
+    const decide = async (ok) => { try { await rpc("club_access_decide", { p_user: r.user_id, p_role: role.value, p_approve: ok }); flash = { ok: true, text: ok ? nm(r) + " now has access." : "Request declined." }; location.hash = "#approvals"; } catch (x) { msg.textContent = x.message; msg.className = "msg bad"; } };
+    const yes = h("button", { class: "btn apv-yes", type: "button", "aria-label": "Approve" }), no = h("button", { class: "btn apv-no", type: "button", "aria-label": "Decline" });
+    yes.append(SVGI('<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 25c4 4 7 8 10 12 6-14 13-23 21-30" filter="url(#chalkf)"/></svg>')); no.append(SVGI('<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M10 10c10 9 18 19 28 28M38 9C28 19 19 29 9 38" filter="url(#chalkf)"/></svg>')); yes.addEventListener("click", () => decide(true)); no.addEventListener("click", () => decide(false));
+    show(h("a", { class: "back", href: "#approvals", text: "\u2039 Back" }), h("h1", { text: nm(r) }),
+      h("div", { class: "card" }, h("div", { class: "kv" }, h("span", { text: "Email" }), h("span", { text: r.email })), h("div", { class: "kv" }, h("span", { text: "Asked" }), h("span", { text: short(r.requested_at) })), h("div", { class: "kv" }, h("span", { text: "Status" }), h("span", { text: r.status }))),
+      r.status === "pending" ? h("div", { class: "card" }, h("div", { class: "fld" }, h("label", { for: "apr", text: "Give them this role" }), role), h("div", { class: "apv" }, h("div", {}, yes, h("span", { text: "Approve" })), h("div", {}, no, h("span", { text: "Decline" }))), msg, h("p", { class: "hint", text: "Editors can change wording and details. Helpers can post and reply to chats. You can change this any time in Team." })) : h("p", { class: "lede", text: "This request has been " + r.status + "." }));
+    return;
+  }
+  const fl = flashNode();
+  const list = h("div", { class: "ilist apvlist" }, ...(rows.length ? rows.map(r => h("a", { class: "irow" + (r.status === "pending" ? " unread" : ""), href: "#approvals/" + r.user_id },
+    h("i", { class: "av", text: nm(r).charAt(0).toUpperCase() }), h("div", { class: "ib" }, h("div", { class: "il" }, h("b", { text: nm(r) }), r.status === "pending" ? h("u", { class: "new", text: "New" }) : h("u", { class: "new", text: r.status }), h("em", { text: short(r.requested_at) })), h("span", { text: r.email })))) : [h("p", { class: "lede", style: "padding:0.75rem", text: "No requests right now. When someone creates an account and asks for access, they show up here." })]));
+  show(h("a", { class: "back", href: "#home", text: "\u2039 Back" }), h("h1", { text: "Approvals" }), fl, h("p", { class: "lede", text: "People asking to join the organiser team. Tap one to approve or decline." }), list);
 }
 async function viewTeam() {
   show(h("a", { class: "back", href: "#home", text: "‹ Back" }), h("h1", { text: "Team" }), h("p", { class: "lede", text: "Loading…" }));
@@ -1138,6 +1173,8 @@ function render() {
   else if (hs.startsWith("chat/")) viewInbox(hs.slice(5));
   else if (hs === "members") viewMembers();
   else if (hs === "team" && ME.role === "master") viewTeam();
+  else if (hs === "approvals" && ME.role === "master") viewApprovals();
+  else if (hs.startsWith("approvals/") && ME.role === "master") viewApprovals(hs.slice(10));
   else if (hs === "history" && ME.role === "master") viewHistory();
   else viewHome();
 }
