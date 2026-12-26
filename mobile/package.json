@@ -1,0 +1,23 @@
+{
+  "name": "mentality-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Store version of the Mentality member app",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "sync": "node build.mjs && cap sync",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
