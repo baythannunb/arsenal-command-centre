@@ -1,0 +1,12 @@
+# These functions check the caller themselves, and members can use the app without an account,
+# so Supabase's own sign-in check is off, as it is on the live project.
+project_id = "lycxezozibarezcwlrrd"
+
+[functions.member-auth]
+verify_jwt = false
+
+[functions.meta-post]
+verify_jwt = false
+
+[functions.push-send]
+verify_jwt = false
