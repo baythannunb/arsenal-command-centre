@@ -5,9 +5,10 @@ Both apps depend on this. It is a copy of what was live on 26 December 2026. It 
 | Part | What it does |
 | --- | --- |
 | `schema.sql` | Tables, database functions, access rules, the media bucket and the two timers |
-| `functions/member-auth` | Sign-up, PIN password resets and organiser invites |
+| `functions/member-auth` | Sign-up, PIN password resets, organiser invites and account deletion |
 | `functions/push-send` | Notifications to members' and organisers' phones |
 | `functions/meta-post` | Posting to Facebook and Instagram |
+| `migrations` | Database changes made since the copy, in order. `schema.sql` already includes them |
 | `config.toml` | Function settings |
 
 **Saving a change here does not change the live app.** Deploy a function with `supabase functions deploy <name>`, and make database changes in Supabase. Then update these files so they keep matching.

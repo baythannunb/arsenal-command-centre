@@ -282,7 +282,7 @@ a.back .ci{width:2rem;height:2rem;margin:0;color:var(--chalk)}
 
 <script>
 
-const APP_VERSION = "2.7.4";
+const APP_VERSION = "2.8.0";
 const PREVIEW = new URLSearchParams(location.search).get("preview") === "1" && window.parent !== window;   // shown inside the admin app
 const SB_URL = "https://lycxezozibarezcwlrrd.supabase.co";
 const SB_KEY = "sb_publishable_P28IbFcoA9dlR_IQtWl3Ew_UU-42uKt";
@@ -654,10 +654,11 @@ async function renderSettings() {
     });
     so.addEventListener("click", async () => { try { await authFetch("/logout", null, sess.access_token); } catch (e) {} dropSess(); authNotice = null; acct.mode = "in"; renderAll(); renderSettings(); });
     org.append(h("div", { class: "btns" }, ch, so));
+    if (!orgAcct) org.append(deleteCard());
   } else if (acct.mode === "new") {
     org.append(h("details", { class: "numline", open: "open", style: "margin:0 0 14px" }, h("summary", { style: "font-weight:700;cursor:pointer", text: "Before you sign up: what to know" }),
       h("p", { text: "What we keep: your username and an encrypted password and PIN. No email, real name or phone number." }),
-      h("p", { text: "Messages you send to the organisers are stored so they can reply. They are read by organisers, not watched all the time, and are deleted after 90 days without a new message. Your check-in notes stay on your phone only." }),
+      h("p", { text: "Messages you send to the organisers are stored so they can reply. They are read by organisers, not watched all the time, and are deleted after 90 days without a new message. Your check-in notes stay on your phone only. You can delete your account and messages in Settings at any time." }),
       h("p", { style: "font-weight:700", text: "Do" }), h("p", { text: "Be kind and honest. Keep your PIN safe. Use Help or call 999 if you or someone else is in danger." }),
       h("p", { style: "font-weight:700", text: "Don't" }), h("p", { text: "Don't use the chat for emergencies, because replies can take time. Don't share other people's private details. No abuse or hate." })));
     org.append(h("p", { class: "lede", text: "Pick a username. It's what others see, so it doesn't need to be your real name. No email needed." }),
@@ -693,6 +694,36 @@ async function renderSettings() {
   org.append(h("p", { class: "msg", id: "set-msg", role: "status" }));
   cards.push(app, prefsCard(), pushCard("member", [["replies", "Replies from the organisers"]], chatRpc), org);
   body.replaceChildren(...cards);
+}
+/* ---------- delete my account: two steps and the password, because it can't be undone ---------- */
+function deleteCard() {
+  const box = h("div", { style: "margin-top:18px;padding-top:14px;border-top:1px solid var(--line)" });
+  const start = () => { const b = h("button", { class: "btn", type: "button", text: "Delete my account" }); b.addEventListener("click", ask); box.replaceChildren(b); };
+  const ask = () => {
+    const msg = h("p", { class: "msg", role: "status" }), pw = h("input", { id: "del-pw", type: "password", autocomplete: "current-password" });
+    const go = h("button", { class: "btn", type: "submit", style: "color:var(--alert)", text: "Delete it for good" }), no = h("button", { class: "btn primary", type: "button", text: "Keep my account" });
+    const f = h("form", { novalidate: "novalidate" }, h("p", { style: "font-weight:700", text: "Delete your account?" }),
+      h("p", { text: "This deletes your username, your preferences and all your messages with the organisers. It can't be undone." }),
+      h("p", { text: "Check-ins stay on this phone until you delete them on the Check-in page." }),
+      h("p", {}, "If you're having a hard time, you can still ", h("a", { href: "#help", text: "talk to someone now" }), "."),
+      h("div", { class: "fld" }, h("label", { for: "del-pw", text: "Your password" }), pw), h("div", { class: "btns" }, no, go), msg);
+    f.querySelector("a").addEventListener("click", closeSettings);
+    no.addEventListener("click", start);
+    f.addEventListener("submit", async ev => {
+      ev.preventDefault(); const bad = t => { msg.textContent = t; msg.className = "msg bad"; };
+      if (!pw.value) return bad("Enter your password.");
+      go.disabled = no.disabled = true; msg.textContent = "Deleting…"; msg.className = "msg ok";
+      try {
+        const t = await freshToken(); if (!t) throw new Error("Please sign in again first.");
+        await fnCall({ action: "delete_account", password: pw.value }, t);
+      } catch (e) { go.disabled = no.disabled = false; return bad(e.message); }
+      try { const s = await pushSub(); if (s) await s.unsubscribe(); } catch (e) {}
+      store.del(CHAT_KEY); store.del("mmc.msgs"); dropSess(); authNotice = null; acct.mode = "in";
+      renderAll(); await renderSettings(); say("Your account and messages are deleted.", true);
+    });
+    box.replaceChildren(f); pw.focus();
+  };
+  start(); return box;
 }
 let lastFocus = null;
 function openSettings() { $(".sheet-top h1").textContent = "Settings"; lastFocus = document.activeElement; $("#sheet").hidden = false; document.body.classList.add("lock"); renderSettings(); $("#sheet-close").focus(); }
