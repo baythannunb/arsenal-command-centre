@@ -360,21 +360,22 @@ CREATE OR REPLACE FUNCTION public.club_chat_auto_reply()
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare prev record; norm text; nm constant text := 'Mentality Men''s Club';
+declare prev record; norm text; first boolean; worry boolean; nm constant text := 'Mentality Men''s Club';
+  numbers constant text := E'Thank you for telling us. You don''t have to go through this alone. These are free and you can use them right now:\n\n\u2022 Samaritans: call 116 123 (24 hours)\n\u2022 Shout: text SHOUT to 85258 (24 hours)\n\u2022 CALM: call 0800 58 58 58 (5pm to midnight)\n\u2022 NHS 111: call 111 and choose the mental health option\n\u2022 If you are in danger or have hurt yourself: call 999\n\nOne of us will reply here as soon as we can.';
 begin
   if new.sender <> 'member' then return new; end if;
-  if (select count(*) from public.club_chat_msgs where chat_id = new.chat_id) = 1 then
+  norm := regexp_replace(translate(lower(trim(new.body)), '’‘''', ''), '[^a-z]+', ' ', 'g');
+  worry := norm ~ '\m(kill(ing)? (my ?self|me)|suicid[a-z]*|end (it all|my life)|(take|taking) my (own )?life|want(ed)? to die|wanna die|dont want to (be here|live|be alive|wake up|go on)|no (point|reason) (in )?(living|going on)|cant (go on|do this any ?more)|better off (dead|without me)|(hurt(ing)?|cut(ting)?) my ?self|self ?harm[a-z]*|overdos[a-z]*|not worth living)\M';
+  first := (select count(*) from public.club_chat_msgs where chat_id = new.chat_id) = 1;
+  if first and not worry then
     insert into public.club_chat_msgs(chat_id, sender, admin_name, body, created_at) values (new.chat_id, 'admin', nm,
       E'Hey, thanks for messaging us \U0001F44B We''ll be with you as soon as we can!\n\nDo you need immediate help right now? Reply YES and I''ll send you some numbers you can call straight away.', clock_timestamp());
     return new;
   end if;
-  norm := regexp_replace(lower(trim(new.body)), '[^a-z ]', '', 'g');
-  if norm in ('yes','yes please','yeah','yep','yes i do','yes i think so') then
-    select sender, admin_name, body into prev from public.club_chat_msgs where chat_id = new.chat_id and id < new.id order by id desc limit 1;
-    if prev.sender = 'admin' and prev.admin_name = nm and prev.body like '%Do you need immediate help right now?%' then
-      insert into public.club_chat_msgs(chat_id, sender, admin_name, body, created_at) values (new.chat_id, 'admin', nm,
-        E'Thank you for telling us. You don''t have to go through this alone. These are free and you can use them right now:\n\n\u2022 Samaritans: call 116 123 (24 hours)\n\u2022 Shout: text SHOUT to 85258 (24 hours)\n\u2022 CALM: call 0800 58 58 58 (5pm to midnight)\n\u2022 NHS 111: call 111 and choose the mental health option\n\u2022 If you are in danger or have hurt yourself: call 999\n\nOne of us will reply here as soon as we can.', clock_timestamp());
-    end if;
+  select sender, admin_name, body into prev from public.club_chat_msgs where chat_id = new.chat_id and id < new.id order by id desc limit 1;
+  if (worry and not exists (select 1 from public.club_chat_msgs where chat_id = new.chat_id and sender = 'admin' and admin_name = nm and body = numbers and created_at > now() - interval '1 hour'))
+     or (norm ~ '^ ?(y|ye|yes|yeah|yea|yep|yup|please|help|i do|i need help)\M' and prev.sender = 'admin' and prev.admin_name = nm and prev.body like '%Do you need immediate help right now?%') then
+    insert into public.club_chat_msgs(chat_id, sender, admin_name, body, created_at) values (new.chat_id, 'admin', nm, numbers, clock_timestamp());
   end if;
   return new;
 exception when others then return new;
