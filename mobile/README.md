@@ -25,7 +25,7 @@ Every pull request that touches the app builds both versions. The Android job at
 
 - [ ] Apple Developer and Google Play developer accounts, ideally in the club's name.
 - [ ] Settle the app's ID, `uk.co.mentalitymensclub.app`. It can't be changed after the first upload.
-- [ ] Let members delete their account inside the app. Apple's guideline 5.1.1(v) requires it.
+- [ ] Release account deletion (Settings, Delete my account). Apple's guideline 5.1.1(v) requires it.
 - [ ] A privacy policy page that covers accounts and chat messages.
 - [ ] Notifications, or another phone-only feature. Apple's guideline 4.2 turns down repackaged websites.
 - [ ] A 1024 x 1024 original of the icon. The current one is enlarged from 512.

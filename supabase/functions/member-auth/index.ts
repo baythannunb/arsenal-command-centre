@@ -95,6 +95,25 @@ Deno.serve(async (req) => {
       await patchMember(m.user_id, { reset_hash: null, reset_expires: null, fails: 0, locked_until: null });
       return out({ ok: true, email: emailFor(u) });
     }
+    if (act === "delete_account") {
+      // a member deleting their own account: they must be signed in and type their password again
+      const tok = (req.headers.get("authorization") || "").replace(/^Bearer /i, "");
+      const ur = await fetch(URL_ + "/auth/v1/user", { headers: { apikey: SRV, Authorization: "Bearer " + tok } });
+      if (!ur.ok) return bad("Sign in first.", 401);
+      const uj: any = await ur.json();
+      const ar = await rest("club_admins?select=role&user_id=eq." + uj.id), aj = await ar.json();
+      if (!ar.ok || !Array.isArray(aj)) return bad("Couldn't check your account. Please try again.", 500);
+      if (aj.length) return bad("Organiser accounts can't be deleted here. Ask the main organiser.", 403);
+      const pr = await fetch(URL_ + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: SRV, "Content-Type": "application/json" }, body: JSON.stringify({ email: uj.email, password: String(b.password || "") }) });
+      if (pr.status === 429) return bad("Too many tries. Please wait a few minutes.", 429);
+      if (!pr.ok) return bad("That password isn't right.", 401);
+      // messages first: once the account has gone, nothing links it to its chat
+      const dr = await rest("rpc/club_erase_member", { method: "POST", body: JSON.stringify({ p_user: uj.id }) });
+      if (!dr.ok) return bad("Couldn't delete your account. Please try again.", 500);
+      const xr = await fetch(URL_ + "/auth/v1/admin/users/" + uj.id, { method: "DELETE", headers: H });
+      if (!xr.ok) return bad("Your messages are deleted, but your account isn't yet. Please try again.", 500);
+      return out({ ok: true });
+    }
     if (act === "admin_reset") {
       const me = await masterFrom(req); if (me.err) return me.err;
       if (me.role !== "master" && me.role !== "editor") return bad("Your account can't reset members.", 403);
